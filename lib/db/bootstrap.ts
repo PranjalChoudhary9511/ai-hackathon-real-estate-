@@ -31,12 +31,15 @@ export async function bootstrapSupabase(opts: { force?: boolean; log?: (s: strin
   if (!url || !key) return { status: "not-configured" };
   const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  const probe = await sb.from("properties").select("id", { count: "exact", head: true });
+  const missing = (m: string) => /could not find the table|does not exist|schema cache/i.test(m);
+  // A plain select (not HEAD) so a missing table comes back with a readable message.
+  const probe = await sb.from("properties").select("id").limit(1);
   if (probe.error) {
-    if (/could not find the table|does not exist|schema cache/i.test(probe.error.message)) return { status: "no-schema", detail: probe.error.message };
-    return { status: "error", detail: probe.error.message };
+    return missing(probe.error.message) || probe.status === 404
+      ? { status: "no-schema", detail: "The database tables don't exist yet — run supabase/setup.sql in the Supabase SQL editor." }
+      : { status: "error", detail: probe.error.message };
   }
-  if ((probe.count ?? 0) > 0 && !opts.force) return { status: "already" };
+  if ((probe.data?.length ?? 0) > 0 && !opts.force) return { status: "already" };
 
   try {
     const ensureUser = async (email: string, name: string) => {
@@ -74,6 +77,7 @@ export async function bootstrapSupabase(opts: { force?: boolean; log?: (s: strin
     }
     return { status: "seeded" };
   } catch (e) {
-    return { status: "error", detail: e instanceof Error ? e.message : String(e) };
+    const m = e instanceof Error ? e.message : String(e);
+    return missing(m) ? { status: "no-schema", detail: "The database tables don't exist yet — run supabase/setup.sql in the Supabase SQL editor." } : { status: "error", detail: m };
   }
 }
