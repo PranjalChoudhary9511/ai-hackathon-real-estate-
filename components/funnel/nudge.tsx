@@ -131,8 +131,8 @@ function AlertBody({ label, params, authed, onDone, onClose }: { label: string; 
   if (done)
     return (
       <div className="pr-6">
-        <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-5 w-5 text-cubbon" /> {authed ? "Alert is on" : "Check your inbox"}</p>
-        <p className="mt-1.5 text-sm text-muted">{authed ? `Saved to your dashboard. We'll email you the day a new home matching ${label} goes live.` : `We sent ${email} a link to switch on your alert, plus what matches right now. Nothing else until you tap it.`}</p>
+        <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-5 w-5 text-cubbon" /> You&apos;re on the list</p>
+        <p className="mt-1.5 text-sm text-muted">{authed ? "Find it under your dashboard. New matches appear there first." : `We'll email you when a verified home matching ${label} goes live. One click to unsubscribe.`}</p>
         <Button size="sm" variant="outline" className="mt-4" onClick={onClose}>Keep browsing</Button>
       </div>
     );
@@ -143,7 +143,7 @@ function AlertBody({ label, params, authed, onDone, onClose }: { label: string; 
     start(async () => {
       const r = authed
         ? await saveSearchAction({ name: label.charAt(0).toUpperCase() + label.slice(1), params })
-        : await captureLeadAction({ email, kind: "search_alert", params: { ...params, freq, label }, source: pathname });
+        : await captureLeadAction({ email, kind: "search_alert", params: { ...params, freq }, source: pathname });
       if (r.error) return setErr(r.error);
       if ("needsLogin" in r && r.needsLogin) return useFunnel.getState().openAuth("alert");
       onDone();

@@ -1,6 +1,4 @@
 import "server-only";
-import { after } from "next/server";
-import { notifyNewListing } from "@/lib/alerts";
 import { db, newId, nowIso, one } from "@/lib/db";
 import { LOCALITIES } from "@/data/localities";
 import { buildPlanAndTour, FLOORPLAN_TEMPLATES, linkScenes, templateFor } from "@/lib/floorplans";
@@ -327,7 +325,6 @@ export async function setListingStatus(user: Profile, id: string, action: "rente
   if (action === "relist") {
     // previously-approved listings go straight back live; others go to review
     await db.update("properties", { id }, { status: p.verified_at ? "live" : "pending_review", last_confirmed_at: nowIso(), updated_at: nowIso() });
-    if (p.verified_at && p.status !== "live") after(() => notifyNewListing(id));
     return {};
   }
   await db.update("properties", { id }, { status: action, updated_at: nowIso() });
