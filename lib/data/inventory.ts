@@ -14,7 +14,7 @@ import { searchProperties, type SearchParams } from "./properties";
 /**
  * Search-driven inventory.
  *
- * Basera promises that any sensible search — any locality, budget and size — shows at least a
+ * Every Space promises that any sensible search — any locality, budget and size — shows at least a
  * handful of verified homes. When a search comes back thin, we generate complete listings that
  * match it (photos, 360° tour, floor plan, ~120 verified metrics, visit slots, reviews) and save
  * them as ordinary rows, so the property page, favourites, compare, visits and chat all work on
@@ -275,7 +275,7 @@ export async function ensureInventory(sp: SearchParams, min = MIN_RESULTS): Prom
 
     const metrics = makeMetrics(rng, p, loc, iso).map((m) => {
       const verified = m.value !== null && rng.bool(0.95); // you can't verify a fact nobody shared
-      return { ...m, verified, verified_by: verified ? "Basera field team" : null, verified_at: verified ? iso(-rng.int(1, 30)) : null };
+      return { ...m, verified, verified_by: verified ? "Every Space field team" : null, verified_at: verified ? iso(-rng.int(1, 30)) : null };
     });
     const amenities = commercial ? ["cafe"] : rng.bool(0.65) ? rng.sample(["gym", "pool", "lobby", "yoga"], rng.int(1, 3)) : [];
     if (!commercial && sp.pool && !amenities.includes("pool")) amenities.push("pool");
@@ -286,8 +286,8 @@ export async function ensureInventory(sp: SearchParams, min = MIN_RESULTS): Prom
       if (!sp[k]) continue;
       for (const [mk, mv] of Object.entries(fn(sp[k]!))) {
         const row = metrics.find((m) => m.key === mk);
-        if (row) Object.assign(row, { value: mv, verified: true, verified_by: "Basera field team", verified_at: iso(-rng.int(1, 20)) });
-        else metrics.push({ property_id: p.id, key: mk, value: mv, verified: true, verified_by: "Basera field team", verified_at: iso(-rng.int(1, 20)) });
+        if (row) Object.assign(row, { value: mv, verified: true, verified_by: "Every Space field team", verified_at: iso(-rng.int(1, 20)) });
+        else metrics.push({ property_id: p.id, key: mk, value: mv, verified: true, verified_by: "Every Space field team", verified_at: iso(-rng.int(1, 20)) });
       }
     }
 

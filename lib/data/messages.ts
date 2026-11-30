@@ -33,7 +33,7 @@ export async function listConversations(user: Profile): Promise<InboxItem[]> {
     return {
       id: c.id,
       kind: c.kind,
-      other: { id: oid, name: p?.full_name ?? "Basera member", avatar: lps.find((l) => l.user_id === oid)?.photos[0] ?? p?.avatar_url ?? null, verified: p?.kyc_status === "verified" },
+      other: { id: oid, name: p?.full_name ?? "Every Space member", avatar: lps.find((l) => l.user_id === oid)?.photos[0] ?? p?.avatar_url ?? null, verified: p?.kyc_status === "verified" },
       property: prop ? { slug: prop.slug, title: prop.title, photo: prop.cover_url } : null,
       last: last ? { body: last.body, mine: last.sender_id === user.id, at: last.created_at } : null,
       awaitingReply: !!last && last.sender_id !== user.id,
@@ -43,7 +43,7 @@ export async function listConversations(user: Profile): Promise<InboxItem[]> {
 
 const CANNED_FLATMATE = [
   "Hey! Great to match 😊 Which areas are you looking at right now?",
-  "That sounds good to me. Want to shortlist 3–4 flats on Basera and visit together this weekend?",
+  "That sounds good to me. Want to shortlist 3–4 flats on Every Space and visit together this weekend?",
   "Haha same! I'm pretty flexible on furnishing — mostly care about water supply and a quiet street.",
 ];
 const CANNED_OWNER = [
@@ -95,7 +95,7 @@ export async function getThread(user: Profile, convId: string) {
   return {
     conversation: conv,
     messages: msgs,
-    other: { id: otherId, name: other?.full_name ?? "Basera member", avatar: lp?.photos[0] ?? other?.avatar_url ?? null, verified: other?.kyc_status === "verified", response_rate: other?.response_rate ?? null, is_owner: !!property && property.owner_id === otherId },
+    other: { id: otherId, name: other?.full_name ?? "Every Space member", avatar: lp?.photos[0] ?? other?.avatar_url ?? null, verified: other?.kyc_status === "verified", response_rate: other?.response_rate ?? null, is_owner: !!property && property.owner_id === otherId },
     property: property ? { slug: property.slug, title: property.title, photo: property.cover_url, price: priceLabel(property), locality: localityById(property.locality_id)?.name ?? "" } : null,
     contact: { iShared, theyShared, revealed },
   };

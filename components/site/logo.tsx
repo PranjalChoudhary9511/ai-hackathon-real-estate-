@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
-  // A roof + doorway arch: "basera" (dwelling)
+  // A roof + doorway arch: Every Space (dwelling)
   return (
     <svg viewBox="0 0 32 32" className={cn("h-7 w-7", className)} aria-hidden>
       <rect width="32" height="32" rx="9" fill="currentColor" />
@@ -14,9 +14,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className, dark }: { className?: string; dark?: boolean }) {
   return (
-    <Link href="/" className={cn("group inline-flex items-center gap-2", className)} aria-label="Basera home">
+    <Link href="/" className={cn("group inline-flex items-center gap-2", className)} aria-label="Every Space home">
       <LogoMark className={dark ? "text-white [--logo-fg:#0e0e10]" : "text-ink"} />
-      <span className={cn("text-[22px] font-semibold tracking-[-0.03em]", dark ? "text-white" : "text-ink")}>basera</span>
+      <span className={cn("whitespace-nowrap text-[22px] font-semibold tracking-[-0.03em]", dark ? "text-white" : "text-ink")}>Every Space</span>
     </Link>
   );
 }

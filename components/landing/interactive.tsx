@@ -31,7 +31,7 @@ export function HonestMetrics() {
         {(["basera", "others"] as const).map((v) => (
           <button key={v} onClick={() => setView(v)} className={cn("relative rounded-full px-4 py-2 text-sm font-semibold transition-colors", view === v ? "text-white" : "text-ink-2")}>
             {view === v && <motion.span layoutId="metric-view" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.25, ease: EASE }} />}
-            <span className="relative">{v === "basera" ? "On Basera" : "On other portals"}</span>
+            <span className="relative">{v === "basera" ? "On Every Space" : "On other portals"}</span>
           </button>
         ))}
       </div>

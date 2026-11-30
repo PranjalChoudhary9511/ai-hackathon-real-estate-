@@ -28,7 +28,7 @@ const TECH_PARKS: { name: string; near: string; slug: string }[] = [
   { name: "Electronic City", near: "Begur · Bommanahalli", slug: "electronic-city" },
 ];
 
-/** What Basera actually checks on every listing (mirrors the FAQ claims). */
+/** What Every Space actually checks on every listing (mirrors the FAQ claims). */
 const CHECKS: [React.ReactNode, string][] = [
   [<IdGlyph key="id" size={34} />, "Owners verified via DigiLocker"],
   [<ChecklistGlyph key="ck" size={34} />, "120+ facts checked on site"],
@@ -124,7 +124,7 @@ export function LogoWall() {
 
       <div className="mt-12 space-y-3 md:mt-14">
         {/* Row 2 · localities, drifting left */}
-        <Marquee duration="280s" label="Bangalore localities on Basera">
+        <Marquee duration="280s" label="Bangalore localities on Every Space">
           {(copy) =>
             ORDERED_LOCALITIES.map((l) => (
               <Link
@@ -144,7 +144,7 @@ export function LogoWall() {
         </Marquee>
 
         {/* Row 3 · what we verify, drifting right */}
-        <Marquee duration="75s" reverse label="What Basera verifies">
+        <Marquee duration="75s" reverse label="What Every Space verifies">
           {() =>
             CHECKS.map(([glyph, label]) => (
               <span key={label} className="glyph-host inline-flex items-center gap-2.5 whitespace-nowrap text-[15px] font-medium text-ink-2">

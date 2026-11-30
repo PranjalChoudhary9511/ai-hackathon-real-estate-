@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ───────────────────────── Basera design tokens ───────────────────────── */
+/* ───────────────────────── Every Space design tokens ───────────────────────── */
 @theme {
   --color-ink: #0e0e10;
   --color-ink-2: #3a3a40;
@@ -103,7 +103,7 @@ body {
 .maplibregl-ctrl-attrib { font-size: 10px; }
 .maplibregl-popup-content { border-radius: 12px !important; padding: 0 !important; overflow: hidden; box-shadow: var(--shadow-pop) !important; }
 
-/* ───────────────────────── Basera glyphs ─────────────────────────
+/* ───────────────────────── Every Space glyphs ─────────────────────────
    Hand-drawn duotone icons (components/icons/glyphs.tsx). Motion plays when
    an ancestor with .glyph-host is hovered / focused. */
 :root {

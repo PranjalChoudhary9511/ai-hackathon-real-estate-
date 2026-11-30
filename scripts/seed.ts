@@ -1,6 +1,6 @@
 /**
  * Seeds Supabase with Bangalore localities, ~130 listings, 360 tours, metrics, flatmates and demo accounts.
- *   pnpm seed            → seed (idempotent-ish: clears Basera tables first)
+ *   pnpm seed            → seed (idempotent-ish: clears Every Space tables first)
  * Requires NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY in .env.local and the SQL in supabase/migrations applied.
  */
 import { config } from "dotenv";

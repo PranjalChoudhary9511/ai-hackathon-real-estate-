@@ -7,7 +7,7 @@ import { FadeUp, SectionIntro, SplitWords } from "@/components/landing/motion";
 import { METRIC_DEFINITIONS, METRIC_GROUPS } from "@/lib/metrics/definitions";
 
 export const metadata: Metadata = {
-  title: "How Basera works",
+  title: "How Every Space works",
   description: "How we verify owners and 120+ facts per home, how visit booking works, how flatmate compatibility is computed, and the trust rules we never bend.",
 };
 
@@ -38,7 +38,7 @@ export default function HowItWorksPage() {
     <main className="overflow-x-clip pt-16 md:pt-[72px]">
       <section className="bg-sand">
         <div className="container-x py-20 md:py-28">
-          <p className="eyebrow">How Basera works</p>
+          <p className="eyebrow">How Every Space works</p>
           <SplitWords as="h1" inView={false} text="Built on *trust*, not on brokers." className="mt-3 max-w-4xl text-[52px] md:text-[96px]" />
           <p className="mt-5 max-w-2xl text-lg text-muted">Verified owners, verified facts, honest tours and visits you book yourself. Here&apos;s exactly how each part works.</p>
           <nav className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
@@ -102,7 +102,7 @@ export default function HowItWorksPage() {
         <SectionIntro eyebrow="Trust & safety" title="Rules we *never* bend." />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            [<WalletGlyph key="g" size={52} blocked />, "No token payments", "Never pay before you've visited. Basera never asks for money over chat — report anyone who does."],
+            [<WalletGlyph key="g" size={52} blocked />, "No token payments", "Never pay before you've visited. Every Space never asks for money over chat — report anyone who does."],
             [<NoCallGlyph key="g" size={52} />, "Your number stays private", "Chats happen in-app. Phone numbers are shared only when both sides opt in."],
             [<PhotoGlyph key="g" size={52} />, "Honest images", "Every photo and 360° scene is dated; renders are labelled 'Representative'."],
             [<MatesGlyph key="g" size={52} />, "Women-only matching", "Women can choose to see and be seen only by other women in flatmate matching."],

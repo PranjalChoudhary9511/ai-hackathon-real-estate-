@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 
-/** Claude model used across Basera (profile chat, photo tagging). */
+/** Claude model used across Every Space (profile chat, photo tagging). */
 export const CLAUDE_MODEL = "claude-opus-5-5";
 
 /** Server-side refusal fallback (routes declines to a fallback model automatically). */

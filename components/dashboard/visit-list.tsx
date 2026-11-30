@@ -71,7 +71,7 @@ function VisitCard({ row }: { row: VisitRow }) {
             </div>
           </div>
         )}
-        {v.assigned_agent && v.status === "confirmed" && <p className="mt-1 text-xs text-cubbon">Basera host: {v.assigned_agent}</p>}
+        {v.assigned_agent && v.status === "confirmed" && <p className="mt-1 text-xs text-cubbon">Every Space host: {v.assigned_agent}</p>}
         {active && (
           <div className="mt-3 flex flex-wrap gap-2">
             <a href={`/api/visits/${v.id}/ics`} className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-line px-3 text-xs font-medium hover:bg-sand"><CalendarPlus className="h-3.5 w-3.5" /> Add to calendar</a>

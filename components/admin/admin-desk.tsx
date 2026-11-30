@@ -204,7 +204,7 @@ function Metrics({ options }: { options: { id: string; title: string; locality: 
   };
   const apply = (keys: string[], verified: boolean) =>
     go(() => verifyMetricsAction(id, keys, verified), verified ? `Verified ${keys.length} metric(s)` : "Marked unverified", () => {
-      setData((d) => d && { ...d, metrics: d.metrics.map((m) => (keys.includes(m.key) ? { ...m, verified, verified_by: verified ? "Basera field team" : null } : m)) });
+      setData((d) => d && { ...d, metrics: d.metrics.map((m) => (keys.includes(m.key) ? { ...m, verified, verified_by: verified ? "Every Space field team" : null } : m)) });
       setSel([]);
     });
 

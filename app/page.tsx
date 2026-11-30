@@ -21,12 +21,12 @@ import { HERO_IMAGE, PHOTOS, unsplash } from "@/lib/seed/media";
 import { formatINR } from "@/lib/utils";
 
 const FAQS = [
-  { q: "Is Basera really broker-free?", a: "Yes. Only owners who pass identity verification (DigiLocker / Aadhaar sandbox + an ownership document) can list, and accounts posting many listings are reviewed. You chat with the owner directly; there is no brokerage." },
+  { q: "Is Every Space really broker-free?", a: "Yes. Only owners who pass identity verification (DigiLocker / Aadhaar sandbox + an ownership document) can list, and accounts posting many listings are reviewed. You chat with the owner directly; there is no brokerage." },
   { q: "Who verifies the 120+ data points?", a: "Owners fill them in, then our field team checks them on site — water source and supply hours, power backup, house rules, legal documents. Every metric shows whether it's verified and when. Listings that the owner hasn't re-confirmed in 14 days are hidden automatically." },
   { q: "Are the 360° tours real?", a: "Every scene is captured on site and dated. Images that are renders or from another project are clearly labelled 'Representative'. We never generate fake rooms." },
   { q: "How does flatmate matching work?", a: "You build a lifestyle profile (by form or by chatting with our assistant). Dealbreakers like smoking, pets or a veg-only kitchen filter people out; then sleep schedule, cleanliness, guests, WFH and more are scored. You only see people above 90%, and chat opens only after you both like each other." },
   { q: "Do you filter by caste or religion?", a: "No — by design. Practical needs like diet, a veg-only kitchen, prayer space or festivals you celebrate are available as opt-in preferences. Exclusion isn't." },
-  { q: "Do I pay anything to book a visit?", a: "No. Booking visits is free, and you should never pay a token amount before you've seen a home. Basera never asks for money over chat." },
+  { q: "Do I pay anything to book a visit?", a: "No. Booking visits is free, and you should never pay a token amount before you've seen a home. Every Space never asks for money over chat." },
 ];
 
 export default async function Home() {
@@ -60,7 +60,7 @@ export default async function Home() {
       <LogoWall />
 
       {/* 3b · Stats */}
-      <section className="border-b border-line bg-white pb-12 pt-6" aria-label="Basera in numbers">
+      <section className="border-b border-line bg-white pb-12 pt-6" aria-label="Every Space in numbers">
         <div className="container-x mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
           {[
             { n: LOCALITIES.length, s: "", label: "Bangalore localities mapped" },

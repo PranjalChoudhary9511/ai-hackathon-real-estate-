@@ -39,7 +39,7 @@ export const FILTER_GROUPS: { title: string; modes?: string[]; filters: FilterDe
   {
     title: "Trust",
     filters: [
-      { key: "verified", label: "Verified by Basera only", type: "toggle" },
+      { key: "verified", label: "Verified by Every Space only", type: "toggle" },
       { key: "fresh", label: "Owner confirmed in last 7 days", type: "toggle" },
       { key: "newproject", label: "New launches (RERA)", type: "toggle" },
     ],

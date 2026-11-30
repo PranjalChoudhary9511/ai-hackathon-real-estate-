@@ -24,7 +24,7 @@ async function hydrate(visits: Visit[]): Promise<VisitRow[]> {
       return {
         visit: v,
         property: { id: p.id, slug: p.slug, title: p.title, photo: c.photos[0] ?? p.cover_url, locality: c.locality.name, owner_id: p.owner_id },
-        seeker: { id: s?.id ?? v.seeker_id, full_name: s?.full_name ?? "Basera user", avatar_url: s?.avatar_url ?? null },
+        seeker: { id: s?.id ?? v.seeker_id, full_name: s?.full_name ?? "Every Space user", avatar_url: s?.avatar_url ?? null },
       };
     })
     .filter(Boolean) as VisitRow[];
@@ -134,11 +134,11 @@ export function icsFor(row: VisitRow) {
   const end = new Date(start.getTime() + 45 * 60000);
   const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Basera//Visits//EN", "BEGIN:VEVENT",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Every Space//Visits//EN", "BEGIN:VEVENT",
     `UID:${row.visit.id}@basera`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
-    `SUMMARY:Basera visit · ${row.property.title.replace(/[,;]/g, " ")}`,
+    `SUMMARY:Every Space visit · ${row.property.title.replace(/[,;]/g, " ")}`,
     `LOCATION:${row.property.locality}, Bengaluru`,
-    `DESCRIPTION:${row.visit.mode === "video" ? "Video walkthrough" : "In-person visit"} booked on Basera. Never pay a token amount before visiting.`,
+    `DESCRIPTION:${row.visit.mode === "video" ? "Video walkthrough" : "In-person visit"} booked on Every Space. Never pay a token amount before visiting.`,
     "END:VEVENT", "END:VCALENDAR",
   ].join("\r\n");
 }

@@ -12,7 +12,7 @@ export default async function AdminPage() {
     <main className="min-h-screen bg-sand/40 pb-24 pt-16 md:pt-[72px]">
       <div className="border-b border-line bg-white">
         <div className="container-x py-8">
-          <p className="eyebrow">Basera ops</p>
+          <p className="eyebrow">Every Space ops</p>
           <h1 className="display text-4xl md:text-5xl">Verification desk</h1>
           <p className="mt-2 text-muted">Approve listings, verify metrics on site, clear owner KYC and dispatch field agents for visits.</p>
         </div>

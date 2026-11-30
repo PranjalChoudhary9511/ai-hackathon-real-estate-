@@ -11,7 +11,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <div className="flex items-center gap-4">
             <Avatar src={user.avatar_url} name={user.full_name} size={56} />
             <div>
-              <p className="eyebrow">Your Basera</p>
+              <p className="eyebrow">Your Every Space</p>
               <h1 className="display text-4xl md:text-5xl">Hi, {user.full_name.split(" ")[0]}</h1>
             </div>
           </div>

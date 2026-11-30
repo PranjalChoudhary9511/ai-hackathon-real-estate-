@@ -86,7 +86,7 @@ export function KycFlow({ defaultName }: { defaultName: string }) {
                     </span>
                     <div>
                       <p className="font-semibold">DigiLocker (sandbox)</p>
-                      <p className="text-sm text-muted">Basera is requesting access to:</p>
+                      <p className="text-sm text-muted">Every Space is requesting access to:</p>
                     </div>
                   </div>
                   <ul className="mt-5 space-y-2 text-[15px] text-ink-2">
@@ -96,7 +96,7 @@ export function KycFlow({ defaultName }: { defaultName: string }) {
                   </ul>
                   <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-[10px] bg-sand p-4 text-sm">
                     <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0e0e10]" />
-                    I consent to Basera verifying my identity for listing a property. I understand I can withdraw consent and request deletion at any time.
+                    I consent to Every Space verifying my identity for listing a property. I understand I can withdraw consent and request deletion at any time.
                   </label>
                 </div>
                 <p className="mt-4 flex items-center gap-2 text-xs text-muted">

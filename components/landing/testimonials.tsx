@@ -19,7 +19,7 @@ const M = (n: number) => PORTRAIT("man", n);
 
 const ROW_A: Review[] = [
   { quote: "The 360 tour was so accurate that the visit was a formality. And the water hours were exactly as listed — first time that's happened in five Bangalore moves.", name: "Nikita S.", role: "Rented a 2 BHK in HSR Layout", photo: W(15) },
-  { quote: "We added my parents to the family profile and Basera surfaced a ground-floor flat near a hospital that we'd never have found by scrolling.", name: "Arjun & Diya", role: "Bought a 3 BHK in Hebbal", photo: M(50) },
+  { quote: "We added my parents to the family profile and Every Space surfaced a ground-floor flat near a hospital that we'd never have found by scrolling.", name: "Arjun & Diya", role: "Bought a 3 BHK in Hebbal", photo: M(50) },
   { quote: "Listed on Saturday, verified by Monday, three serious visits by Wednesday. Not a single broker call.", name: "Meera R.", role: "Owner, Koramangala", photo: W(22) },
   { quote: "The flatmate match said 94% and honestly it undersold it. Same sleep schedule, same obsession with a clean kitchen.", name: "Rohan K.", role: "Found a flatmate in Indiranagar", photo: M(65) },
   { quote: "I checked the commute simulation at 9 AM and 6 PM before signing. Saved me from a flat that looked close to my office but wasn't.", name: "Priya V.", role: "Rented a 1 BHK in Bellandur", photo: W(29) },
@@ -57,7 +57,7 @@ function ReviewCard({ r }: { r: Review }) {
         <figcaption className="min-w-0">
           <p className="flex items-center gap-1 font-semibold">
             <span className="truncate">{r.name}</span>
-            <BadgeCheck className="h-4 w-4 shrink-0 text-terra" aria-label="Verified Basera user" />
+            <BadgeCheck className="h-4 w-4 shrink-0 text-terra" aria-label="Verified Every Space user" />
           </p>
           <p className="truncate text-sm text-muted">{r.role}</p>
         </figcaption>
@@ -231,9 +231,9 @@ export function Testimonials() {
   const all = [...ROW_A, ...ROW_B];
 
   return (
-    <section className="bg-sand py-20 md:py-24" aria-label="Reviews from people who moved with Basera">
+    <section className="bg-sand py-20 md:py-24" aria-label="Reviews from people who moved with Every Space">
       <div className="container-x flex flex-wrap items-end justify-between gap-6">
-        <SectionIntro eyebrow="People who moved with Basera" title="No surprises on *moving* day." />
+        <SectionIntro eyebrow="People who moved with Every Space" title="No surprises on *moving* day." />
         <div className="flex items-center gap-5">
           <div className="flex items-center gap-3">
             <div className="flex -space-x-3">

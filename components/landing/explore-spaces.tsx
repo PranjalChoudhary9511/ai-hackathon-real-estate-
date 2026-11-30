@@ -80,13 +80,6 @@ export function ExploreSpaces() {
     return () => cancelAnimationFrame(id);
   }, [tab]);
 
-  // Warm the 3D asset caches in the background as soon as the landing page is idle.
-  useEffect(() => {
-    const run = () => import("./iso3d/kit").then((m) => m.preloadAll());
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(run);
-    else setTimeout(run, 1500);
-  }, []);
 
   const scrollBy = (dir: 1 | -1) => {
     const el = track.current;
@@ -176,11 +169,34 @@ function SpaceCard({ card, index }: { card: Card; index: number }) {
       <h3 className="text-[22px] font-semibold tracking-[-0.01em] md:text-2xl">{card.title}</h3>
       <p className="mt-3 text-[17px] leading-relaxed text-muted">{card.body}</p>
       <div className="relative -mx-6 mt-auto h-[300px]">
-        <Stage scene={card.scene} hover={hover} />
+        <RoomRender scene={card.scene} title={card.title} hover={hover} />
       </div>
       <span className="absolute bottom-6 right-6 grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-white text-ink transition-colors duration-300 group-hover:bg-ink group-hover:text-white">
         <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5" />
       </span>
     </Link>
+  );
+}
+
+/**
+ * Path-traced render of the room (public/renders/<scene>.webp, produced by /dev/bake).
+ * Falls back to the live real-time 3D stage if a render is missing.
+ */
+function RoomRender({ scene, title, hover }: { scene: SceneKey; title: string; hover: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  if (failed) return <Stage scene={scene} hover={hover} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/renders/${scene}.webp`}
+      alt={`${title} — 3D render`}
+      loading="lazy"
+      decoding="async"
+      onLoad={() => setLoaded(true)}
+      onError={() => setFailed(true)}
+      className="absolute inset-0 h-full w-full object-contain transition-[transform,opacity] duration-700 ease-[cubic-bezier(.2,0,0,1)]"
+      style={{ opacity: loaded ? 1 : 0, transform: `translateY(${hover ? -8 : loaded ? 0 : 14}px) scale(${hover ? 1.045 : 1})` }}
+    />
   );
 }

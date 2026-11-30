@@ -296,7 +296,7 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-muted">No reviews yet — reviews come only from people who visited through Basera.</p>
+                <p className="mt-2 text-muted">No reviews yet — reviews come only from people who visited through Every Space.</p>
               )}
             </section>
           </div>
@@ -325,7 +325,7 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
             )}
             <FitPanel propertyId={p.id} />
             <p className="px-1 text-xs leading-relaxed text-muted">
-              Never pay a token or booking amount before visiting. Basera never asks for money over chat. Your phone number stays hidden until you choose to share it.
+              Never pay a token or booking amount before visiting. Every Space never asks for money over chat. Your phone number stays hidden until you choose to share it.
             </p>
           </aside>
         </div>

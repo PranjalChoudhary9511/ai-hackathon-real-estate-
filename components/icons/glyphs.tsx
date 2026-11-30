@@ -1,8 +1,8 @@
 /**
- * Basera glyphs — a hand-drawn, duotone icon set used for listing facts,
+ * Every Space glyphs — a hand-drawn, duotone icon set used for listing facts,
  * utility cards and the "what we verify" strip.
  *
- * Two ideas make these read as drawn-for-Basera rather than stock icons:
+ * Two ideas make these read as drawn-for-Every Space rather than stock icons:
  *  1. Print look: every object has a soft colour plate offset a hair down-right
  *     of its ink outline (like a slightly mis-registered riso print), plus a
  *     faint ground shadow.

@@ -84,7 +84,7 @@ export const PORTRAIT = (gender: "woman" | "man" | "nonbinary", n: number) =>
 export const HERO_IMAGE = unsplash("1600210492486-724fe5c67fb0", 2400);
 
 /**
- * A wider, hand-checked photo pool used when Basera fills a search on demand
+ * A wider, hand-checked photo pool used when Every Space fills a search on demand
  * (lib/data/inventory.ts). Kept separate from PHOTOS so the base seed stays stable.
  */
 const EXTRA_PHOTOS: Partial<Record<keyof typeof PHOTOS, string[]>> = {

@@ -1,4 +1,4 @@
--- Basera schema · Supabase / Postgres
+-- Every Space schema · Supabase / Postgres
 -- Run in the Supabase SQL editor (or `supabase db push`). Then `pnpm seed`.
 
 create extension if not exists pgcrypto;

@@ -73,7 +73,7 @@ export async function reviewListing(admin: Profile, id: string, decision: "appro
 export async function verifyMetrics(admin: Profile, propertyId: string, keys: string[], verified: boolean) {
   if (!admin.roles.includes("admin")) return { error: "Not allowed." };
   for (const key of keys)
-    await db.update("property_metrics", { property_id: propertyId, key }, verified ? { verified: true, verified_by: "Basera field team", verified_at: nowIso() } : { verified: false, verified_by: null, verified_at: null });
+    await db.update("property_metrics", { property_id: propertyId, key }, verified ? { verified: true, verified_by: "Every Space field team", verified_at: nowIso() } : { verified: false, verified_by: null, verified_at: null });
   return {};
 }
 

@@ -13,10 +13,10 @@ const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "Basera — Every home, fully seen", template: "%s · Basera" },
+  title: { default: "Every Space — Every home, fully seen", template: "%s · Every Space" },
   description:
     "Rent, buy or lease homes, offices and coworking in Bangalore with 120+ verified data points, 360° tours of every room, neighbourhood simulation, flatmate matching and zero brokers.",
-  openGraph: { title: "Basera — Every home, fully seen", description: "Verified homes and workspaces in Bangalore with 360° tours and zero brokers.", type: "website" },
+  openGraph: { title: "Every Space — Every home, fully seen", description: "Verified homes and workspaces in Bangalore with 360° tours and zero brokers.", type: "website" },
 };
 
 export const viewport: Viewport = { themeColor: "#0e0e10", width: "device-width", initialScale: 1 };

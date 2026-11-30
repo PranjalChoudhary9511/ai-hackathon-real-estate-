@@ -57,14 +57,14 @@ const PROPS: Record<string, unknown> = {
 const TOOL: Anthropic.Beta.BetaTool = {
   name: "update_profile",
   description:
-    "Save facts the user has just told you into their Basera lifestyle profile. Call it whenever the user shares any preference. Set every field you did not learn in this turn to null — null means 'leave unchanged'.",
+    "Save facts the user has just told you into their Every Space lifestyle profile. Call it whenever the user shares any preference. Set every field you did not learn in this turn to null — null means 'leave unchanged'.",
   strict: true,
   input_schema: { type: "object", properties: PROPS, required: Object.keys(PROPS), additionalProperties: false } as Anthropic.Beta.BetaTool.InputSchema,
 };
 
 function systemPrompt(profile: FormState) {
   const today = new Date().toISOString().slice(0, 10);
-  return `You are the Basera concierge — a warm, concise, Bangalore-savvy assistant helping someone build their home & flatmate profile on Basera (a verified, broker-free rental platform in Bengaluru).
+  return `You are the Every Space concierge — a warm, concise, Bangalore-savvy assistant helping someone build their home & flatmate profile on Every Space (a verified, broker-free rental platform in Bengaluru).
 Today is ${today}.
 
 How to behave:
@@ -138,7 +138,7 @@ function scriptedTurn(body: Body) {
     return { reply: `${ack} That's everything — your profile is ${completeness(state)}% complete. You can now swipe on flatmates or search homes that fit you.`, patch, asked, chips: [], done: true };
   }
   asked.push(next.id);
-  const intro = asked.length === 1 ? "Hi! I'm your Basera concierge. A few quick questions and I'll fill your profile for you — skip anything you like. " : ack ? `${ack} ` : "";
+  const intro = asked.length === 1 ? "Hi! I'm your Every Space concierge. A few quick questions and I'll fill your profile for you — skip anything you like. " : ack ? `${ack} ` : "";
   return { reply: intro + next.ask, patch, asked, chips: [...new Set([...next.chips, "Skip"])], done: false };
 }
 

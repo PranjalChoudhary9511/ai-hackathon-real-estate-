@@ -85,7 +85,7 @@ export async function Neighbourhoods() {
             </FadeUp>
           ))}
         </div>
-        <p className="mt-4 text-sm text-muted">*Live data from the Basera database as of {asOf}. Desks count seats across coworking and managed offices.</p>
+        <p className="mt-4 text-sm text-muted">*Live data from the Every Space database as of {asOf}. Desks count seats across coworking and managed offices.</p>
       </div>
     </section>
   );

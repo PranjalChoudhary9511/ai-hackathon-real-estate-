@@ -1,4 +1,4 @@
-# Basera — Every home, fully seen
+# Every Space — Every home, fully seen
 
 Interactive virtual property platform for **Bangalore**: rent, buy, sell and lease homes, offices and coworking, with 120+ verified facts per listing, 360° room-by-room tours synced to an interactive floor plan, a 3D neighbourhood simulation, Hinge-style flatmate matching, family-fit scoring, and self-serve visit booking. No brokers.
 

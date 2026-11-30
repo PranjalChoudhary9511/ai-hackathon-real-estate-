@@ -40,7 +40,7 @@ export default async function WorkspacesPage() {
         <CrossfadeImages className="absolute inset-0 -z-10" images={[unsplash(PHOTOS.office[0]!, 2200), unsplash(PHOTOS.office[4]!, 2200), unsplash(PHOTOS.office[5]!, 2200)]} interval={5000} />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 via-ink/40 to-ink/60" />
         <div className="container-x w-full pb-16 pt-32 md:pb-24">
-          <p className="eyebrow !text-white/70">Basera Workspaces · Bangalore</p>
+          <p className="eyebrow !text-white/70">Every Space Workspaces · Bangalore</p>
           <SplitWords as="h1" inView={false} delay={0.1} text="Work *wherever* you work best." className="mt-4 max-w-3xl text-[52px] leading-[0.98] md:text-[96px]" />
           <p className="mt-5 max-w-xl text-lg text-white/80">Coworking desks, private cabins and managed office floors across ORR, Koramangala, Manyata and the CBD — with internet speed, power backup and 24×7 access verified on site.</p>
           <div className="mt-8 flex flex-wrap gap-3">

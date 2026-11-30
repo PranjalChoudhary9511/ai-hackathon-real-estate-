@@ -32,7 +32,7 @@ export function MetricsMatrix({ category, metrics }: { category: string; metrics
     <div>
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Data points on this listing" value={`${shared}`} sub={`of ${defs.length} we track`} />
-        <Stat label="Verified on-site by Basera" value={`${verifiedCount}`} sub={`${Math.round((verifiedCount / Math.max(1, shared)) * 100)}% of shared data`} tone="green" />
+        <Stat label="Verified on-site by Every Space" value={`${verifiedCount}`} sub={`${Math.round((verifiedCount / Math.max(1, shared)) * 100)}% of shared data`} tone="green" />
         <Stat label="Not available here" value={`${notAvailable.length}`} sub="shown honestly, not hidden" tone="red" />
       </div>
 
@@ -73,7 +73,7 @@ export function MetricsMatrix({ category, metrics }: { category: string; metrics
                       <span className="flex items-center gap-1.5 text-right font-medium">
                         <span className={cn(tone === "good" && "text-cubbon", tone === "bad" && "text-danger", (!m || m.value === null) && "font-normal text-muted")}>{formatMetric(d, m?.value)}</span>
                         {m?.verified ? (
-                          <BadgeCheck className="h-4 w-4 text-cubbon" aria-label="Verified by Basera" />
+                          <BadgeCheck className="h-4 w-4 text-cubbon" aria-label="Verified by Every Space" />
                         ) : m && m.value !== null ? (
                           <span className="rounded bg-sand px-1 text-[10px] font-semibold uppercase text-muted" title="Shared by owner, not yet verified">owner</span>
                         ) : null}

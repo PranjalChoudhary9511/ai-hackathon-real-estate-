@@ -229,7 +229,7 @@ function EstimateBody({ onDone, onClose }: { onDone: () => void; onClose: () => 
             <div className="mt-4 rounded-[12px] bg-sand p-4">
               <p className="text-xs text-muted">Typical rent · {bhk} BHK in {locality.name}</p>
               <p className="mt-0.5 text-2xl font-semibold num">{formatINR(lo)} – {formatINR(hi)}<span className="text-sm font-normal text-muted">/mo</span></p>
-              <p className="mt-1 text-xs text-muted">Based on Basera&apos;s average for this locality. Floor, furnishing and condition move it within the range.</p>
+              <p className="mt-1 text-xs text-muted">Based on Every Space&apos;s average for this locality. Floor, furnishing and condition move it within the range.</p>
             </div>
             <Link href="/sell/new" onClick={onClose} className={cn(buttonVariants({ variant: "accent" }), "mt-3 w-full")}>
               List it free in 10 min <ArrowRight className="h-4 w-4" />

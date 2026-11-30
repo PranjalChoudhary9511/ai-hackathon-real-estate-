@@ -16,7 +16,7 @@ export default async function VerifyPage() {
       <div className="container-x max-w-3xl">
         <p className="eyebrow">Owner verification</p>
         <h1 className="display mt-2 text-5xl md:text-6xl">Prove it’s yours — once.</h1>
-        <p className="mt-3 max-w-xl text-muted">Every Basera owner is verified. It’s how buyers know there’s no broker on the other side. We keep only the last 4 digits of your Aadhaar.</p>
+        <p className="mt-3 max-w-xl text-muted">Every owner on Every Space is verified. It’s how buyers know there’s no broker on the other side. We keep only the last 4 digits of your Aadhaar.</p>
 
         {user.kyc_status === "verified" ? (
           <div className="mt-10 rounded-[20px] border border-line bg-white p-8">

@@ -41,7 +41,7 @@ export async function decideKycAction(kycId: string, decision: "verified" | "rej
 }
 
 export async function assignVisitAction(visitId: string, agent: string) {
-  const r = await updateVisit(await admin(), visitId, { status: "confirmed", agent: agent.trim() || "Basera field team" });
+  const r = await updateVisit(await admin(), visitId, { status: "confirmed", agent: agent.trim() || "Every Space field team" });
   refresh();
   revalidatePath("/dashboard");
   return r.error ? { error: r.error } : {};

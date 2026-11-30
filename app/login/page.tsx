@@ -19,7 +19,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
         <img src={HERO_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-12 text-white">
-          <p className="eyebrow !text-white/70">Basera · Bangalore</p>
+          <p className="eyebrow !text-white/70">Every Space · Bangalore</p>
           <h2 className="display mt-3 text-6xl">
             Walk in <em>before</em> you visit.
           </h2>

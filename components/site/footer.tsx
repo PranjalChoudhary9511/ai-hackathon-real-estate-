@@ -5,7 +5,7 @@ import { Logo } from "./logo";
 const COLS = [
   { title: "Find", links: [["Homes to rent", "/search?mode=rent"], ["Homes to buy", "/search?mode=buy"], ["Offices & coworking", "/workspaces"], ["Co-living & PGs", "/search?mode=coliving"], ["Flatmates", "/flatmates"], ["Compare", "/compare"]] },
   { title: "Owners", links: [["List a property", "/sell"], ["Get verified", "/sell/verify"], ["Seller dashboard", "/seller"], ["How verification works", "/how-it-works#verification"]] },
-  { title: "Basera", links: [["How it works", "/how-it-works"], ["Localities", "/localities"], ["Visit booking", "/how-it-works#visits"], ["Trust & safety", "/how-it-works#trust"]] },
+  { title: "Every Space", links: [["How it works", "/how-it-works"], ["Localities", "/localities"], ["Visit booking", "/how-it-works#visits"], ["Trust & safety", "/how-it-works#trust"]] },
 ];
 
 export function SiteFooter() {
@@ -18,7 +18,7 @@ export function SiteFooter() {
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
               Every home, fully seen. Verified data, 360° tours and zero brokers — built for Bangalore.
             </p>
-            <p className="mt-6 text-xs text-white/40">Never pay a token amount before you visit. Basera never asks for money over chat.</p>
+            <p className="mt-6 text-xs text-white/40">Never pay a token amount before you visit. Every Space never asks for money over chat.</p>
           </div>
           {COLS.map((c) => (
             <div key={c.title}>
@@ -57,7 +57,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/40 md:flex-row md:items-center md:justify-between">
-          <p>© 2026 Basera Technologies · Bengaluru, Karnataka · A hackathon build</p>
+          <p>© 2026 Every Space Technologies · Bengaluru, Karnataka · A hackathon build</p>
           <p>Panoramas: Poly Haven (CC0) · Photos: Unsplash · Map data © OpenStreetMap contributors</p>
         </div>
       </div>
