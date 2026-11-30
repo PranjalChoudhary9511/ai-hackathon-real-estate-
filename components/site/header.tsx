@@ -10,6 +10,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/primitives";
 import { LOCALITIES } from "@/data/localities";
 import { cn } from "@/lib/utils";
+import { GuestShortlist } from "@/components/funnel/guest-shortlist";
+import { useFunnel } from "@/lib/stores/funnel";
 import { Logo } from "./logo";
 
 export interface HeaderUser {
@@ -79,8 +81,19 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
             <ButtonLink href={user?.roles.includes("seller") ? "/seller" : "/sell"} variant={solid ? "outline" : "glass"} size="sm" className="hidden sm:inline-flex">
               <HousePlus className="h-4 w-4" /> List property
             </ButtonLink>
+            {!user && <GuestShortlist solid={solid} />}
             {user ? <UserMenu user={user} solid={solid} /> : (
-              <ButtonLink href={`/login?next=${encodeURIComponent(pathname)}`} variant={solid ? "primary" : "light"} size="sm">
+              <ButtonLink
+                href={`/login?next=${encodeURIComponent(pathname)}`}
+                onClick={(e) => {
+                  // Open in place so nobody loses the page they were on; the link still works without JS.
+                  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                  e.preventDefault();
+                  useFunnel.getState().openAuth("header");
+                }}
+                variant={solid ? "primary" : "light"}
+                size="sm"
+              >
                 Log in
               </ButtonLink>
             )}

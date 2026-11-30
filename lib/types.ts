@@ -368,6 +368,20 @@ export interface KycVerification {
   created_at: string;
 }
 
+/* ---------- Funnel: lead capture from guests (alerts, owner estimates) ---------- */
+export type LeadKind = "search_alert" | "owner_estimate";
+export interface Lead {
+  id: string;
+  email: string;
+  kind: LeadKind;
+  /** What they asked for: search params, or locality/bhk for an estimate. */
+  params: Record<string, string>;
+  /** Page the lead came from (path only, no query). */
+  source: string;
+  user_id: string | null;
+  created_at: string;
+}
+
 /* ---------- Local-only auth table (JSON driver) ---------- */
 export interface Credential {
   user_id: string;
@@ -399,5 +413,6 @@ export interface Tables {
   contact_shares: ContactShare;
   kyc_verifications: KycVerification;
   credentials: Credential;
+  leads: Lead;
 }
 export type TableName = keyof Tables;

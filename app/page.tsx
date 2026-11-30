@@ -10,6 +10,7 @@ import { NeighborhoodTeaserLazy } from "@/components/landing/lazy";
 import { ExploreSpaces } from "@/components/landing/explore-spaces";
 import { Neighbourhoods } from "@/components/landing/neighbourhoods";
 import { LogoWall } from "@/components/landing/logo-wall";
+import { ResumeStrip } from "@/components/funnel/resume-strip";
 import { LOCALITIES } from "@/data/localities";
 import { ArrowLink, ClipImage, FadeUp, SectionIntro } from "@/components/landing/motion";
 import { getUser } from "@/lib/auth";
@@ -55,6 +56,9 @@ export default async function Home() {
     <main className="overflow-x-clip">
       {/* 2 · Hero */}
       <Hero image={HERO_IMAGE} />
+
+      {/* 2b · Returning visitors: recently viewed + guest shortlist */}
+      <ResumeStrip />
 
       {/* 3 · Logo wall — where Bangalore works, localities, what we verify */}
       <LogoWall />

@@ -3,12 +3,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarCheck2, CheckCircle2, Info, MessageCircle, Users, Video, Footprints } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { bookVisitAction } from "@/app/actions/visits";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/primitives";
+import { useFunnel } from "@/lib/stores/funnel";
 import type { Property, VisitSlot } from "@/lib/types";
 import { cn, formatINR, nowMs, priceLabel } from "@/lib/utils";
 
@@ -41,9 +41,7 @@ const fmt = (t: string) => {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 };
 
-export function VisitBooker({ property, slots, taken, localityAvg, isOwner, onMessage }: { property: Property; slots: VisitSlot[]; taken: string[]; localityAvg: number; isOwner: boolean; onMessage?: React.ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
+export function VisitBooker({ property, slots, taken, localityAvg, isOwner, onMessage, insight }: { property: Property; slots: VisitSlot[]; taken: string[]; localityAvg: number; isOwner: boolean; onMessage?: React.ReactNode; insight?: React.ReactNode }) {
   const days = useMemo(() => {
     const takenMs = new Set(taken.map((t) => new Date(t).getTime()));
     const soon = nowMs() + 60 * 60000;
@@ -87,21 +85,46 @@ export function VisitBooker({ property, slots, taken, localityAvg, isOwner, onMe
   const delta = fairBase ? (property.price - fairBase) / fairBase : 0;
   const meterPos = Math.max(4, Math.min(96, 50 + delta * 120));
 
-  const book = () => {
-    if (!time || !day) return;
-    const startsAt = `${day}T${time}:00+05:30`;
+  const send = (v: { startsAt: string; mode: "in_person" | "video"; party: number; notes: string }) =>
     start(async () => {
-      const r = await bookVisitAction({ propertyId: property.id, startsAt, mode, partySize: party, notes });
+      const r = await bookVisitAction({ propertyId: property.id, startsAt: v.startsAt, mode: v.mode, partySize: v.party, notes: v.notes });
       if ("needsLogin" in r) {
-        toast("Log in to book a visit — it takes 20 seconds.");
-        router.push(`/login?next=${encodeURIComponent(pathname)}`);
+        // Sign up in place; we hand the exact slot back afterwards.
+        useFunnel.getState().openAuth("visit", { pending: { kind: "visit", propertyId: property.id, ...v } });
         return;
       }
       if (r.error) return void toast.error(r.error);
-      setDone(startsAt);
+      setDone(v.startsAt);
       toast.success("Visit requested — the owner will confirm shortly.");
     });
+  const book = () => {
+    if (!time || !day) return;
+    send({ startsAt: `${day}T${time}:00+05:30`, mode, party, notes });
   };
+
+  // Back from signing in: restore their slot and let them confirm with one tap (never auto-book).
+  const authed = useFunnel((s) => s.authed);
+  useEffect(() => {
+    if (!authed) return;
+    const p = useFunnel.getState().takePending("visit", property.id);
+    if (!p) return;
+    const [ymd, rest] = p.startsAt.split("T") as [string, string];
+    const hm = rest.slice(0, 5);
+    if (!days.some((d) => d.ymd === ymd)) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-off restore from an external store */
+    setDay(ymd);
+    setTime(hm);
+    setMode(p.mode);
+    setParty(p.party);
+    setNotes(p.notes);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    const label = days.find((d) => d.ymd === ymd)?.label ?? ymd;
+    toast.success(`You're in. Your ${label} ${fmt(hm)} slot is still selected.`, {
+      duration: 12000,
+      action: { label: "Request visit", onClick: () => send({ startsAt: p.startsAt, mode: p.mode, party: p.party, notes: p.notes }) },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when sign-in completes
+  }, [authed]);
 
   return (
     <div id="visit" className="rounded-[16px] border border-line bg-white p-5 shadow-[0_1px_0_rgba(0,0,0,0.02)] md:p-6">
@@ -141,6 +164,8 @@ export function VisitBooker({ property, slots, taken, localityAvg, isOwner, onMe
           <p className="mt-1.5 text-xs text-muted">{Math.abs(delta) < 0.06 ? "In line with" : delta < 0 ? `${Math.round(-delta * 100)}% below` : `${Math.round(delta * 100)}% above`} similar homes in this locality</p>
         </div>
       )}
+
+      {insight && <div className="mt-4">{insight}</div>}
 
       <div className="my-5 h-px bg-line" />
 

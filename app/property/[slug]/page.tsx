@@ -13,9 +13,12 @@ import { SectionNav } from "@/components/property/section-nav";
 import { TourSection } from "@/components/property/tour-section";
 import { VisitBooker } from "@/components/property/visit-booker";
 import { CompareButton } from "@/components/property/compare-button";
+import { DemandPulse } from "@/components/funnel/demand-pulse";
+import { MobileCta } from "@/components/funnel/mobile-cta";
+import { RecordView } from "@/components/funnel/record-view";
 import { Avatar, Badge } from "@/components/ui/primitives";
 import { getUser } from "@/lib/auth";
-import { getFavoriteIds, getPropertyDetail, recordView } from "@/lib/data/properties";
+import { getDemandSignals, getFavoriteIds, getPropertyDetail, recordView } from "@/lib/data/properties";
 import { takenSlots } from "@/lib/data/visits";
 import { formatMetric, METRIC_BY_KEY } from "@/lib/metrics/definitions";
 import { CATEGORY_LABEL, cn, daysAgo, INTENT_LABEL, isCommercial, priceLabel } from "@/lib/utils";
@@ -41,7 +44,8 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
   if (p.status !== "live" && !isOwner && !isAdmin && p.status !== "rented" && p.status !== "sold") notFound();
   if (p.status === "live" && !isOwner) after(() => recordView(p.id));
 
-  const [taken, saved] = await Promise.all([takenSlots(p.id), user ? getFavoriteIds(user.id) : Promise.resolve([] as string[])]);
+  const [taken, saved, demand] = await Promise.all([takenSlots(p.id), user ? getFavoriteIds(user.id) : Promise.resolve([] as string[]), getDemandSignals(p.id)]);
+  const showFunnel = p.status === "live" && !isOwner;
   const commercial = isCommercial(p.category);
   const confirmed = daysAgo(p.last_confirmed_at);
   const m = (k: string) => metrics[k]?.value;
@@ -297,6 +301,7 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
               localityAvg={p.intent === "sale" ? locality.avg_price_sqft : commercial ? 0 : locality.avg_rent_2bhk}
               isOwner={isOwner}
               onMessage={!isOwner && owner ? <MessageOwner propertyId={p.id} /> : undefined}
+              insight={showFunnel ? <DemandPulse property={p} {...demand} /> : undefined}
             />
             {owner && (
               <div className="flex items-center gap-3 rounded-[16px] border border-line bg-white p-4">
@@ -328,6 +333,12 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
           </section>
         )}
       </div>
+      {showFunnel && (
+        <>
+          <RecordView item={{ id: p.id, slug: p.slug, title: p.title, photo: p.cover_url, price: p.price, intent: p.intent, category: p.category, bhk: p.bhk, locality: { slug: locality.slug, name: locality.name } }} />
+          <MobileCta price={priceLabel(p)} note={p.intent === "sale" ? "Free visit · zero brokerage" : `Free visit · ₹0 brokerage · ${locality.name}`} />
+        </>
+      )}
     </main>
   );
 }

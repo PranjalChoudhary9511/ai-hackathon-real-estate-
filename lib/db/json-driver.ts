@@ -89,13 +89,19 @@ function matches(row: Record<string, unknown>, f?: Filter) {
 
 const clone = <T,>(x: T): T => structuredClone(x);
 
+/** Tables added after a local store was seeded (e.g. `leads`) start out empty. */
+function tableOf(s: Store, table: TableName) {
+  const st = s as unknown as Record<string, unknown[]>;
+  return (st[table] ??= []);
+}
+
 export function jsonDriver(): Driver {
   if (g.__baseraDriver) return g.__baseraDriver;
   const driver: Driver = {
     name: "json",
     async select<K extends TableName>(table: K, f?: Filter) {
       const s = load();
-      let rows = (s[table] as unknown as Record<string, unknown>[]).filter((r) => matches(r, f));
+      let rows = (tableOf(s, table) as Record<string, unknown>[]).filter((r) => matches(r, f));
       if (f?.order) {
         const { col, asc = true } = f.order;
         rows = [...rows].sort((a, b) => {
@@ -110,14 +116,14 @@ export function jsonDriver(): Driver {
     async insert<K extends TableName>(table: K, rows: Tables[K] | Tables[K][]) {
       const s = load();
       const list = Array.isArray(rows) ? rows : [rows];
-      (s[table] as unknown as Tables[K][]).push(...clone(list));
+      (tableOf(s, table) as Tables[K][]).push(...clone(list));
       persist();
       return clone(list);
     },
     async update<K extends TableName>(table: K, eq: Record<string, unknown>, patch: Partial<Tables[K]>) {
       const s = load();
       const out: Tables[K][] = [];
-      for (const row of s[table] as unknown as Record<string, unknown>[]) {
+      for (const row of tableOf(s, table) as Record<string, unknown>[]) {
         if (matches(row, { eq })) {
           Object.assign(row, clone(patch));
           out.push(clone(row) as unknown as Tables[K]);
@@ -128,15 +134,15 @@ export function jsonDriver(): Driver {
     },
     async remove<K extends TableName>(table: K, eq: Record<string, unknown>) {
       const s = load();
-      const before = (s[table] as unknown[]).length;
-      (s as unknown as Record<string, unknown[]>)[table] = (s[table] as unknown as Record<string, unknown>[]).filter((r) => !matches(r, { eq }));
+      const before = tableOf(s, table).length;
+      (s as unknown as Record<string, unknown[]>)[table] = (tableOf(s, table) as Record<string, unknown>[]).filter((r) => !matches(r, { eq }));
       persist();
-      return before - (s[table] as unknown[]).length;
+      return before - tableOf(s, table).length;
     },
     async upsert<K extends TableName>(table: K, rows: Tables[K] | Tables[K][], conflict: string[]) {
       const s = load();
       const list = Array.isArray(rows) ? rows : [rows];
-      const arr = s[table] as unknown as Record<string, unknown>[];
+      const arr = tableOf(s, table) as Record<string, unknown>[];
       for (const r of list as unknown as Record<string, unknown>[]) {
         const existing = arr.find((x) => conflict.every((c) => x[c] === r[c]));
         if (existing) Object.assign(existing, clone(r));

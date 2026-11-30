@@ -84,7 +84,7 @@ export function generateSeed(ids: { seeker?: string; seller?: string; admin?: st
     profiles: [], lifestyle_profiles: [], family_members: [], localities: LOCALITIES, pois: [], properties: [],
     property_metrics: [], property_media: [], tour_scenes: [], floor_plans: [], project_updates: [], visit_slots: [],
     visits: [], favorites: [], saved_searches: [], reviews: [], swipes: [], matches: [], conversations: [], messages: [],
-    contact_shares: [], kyc_verifications: [], credentials: [],
+    contact_shares: [], kyc_verifications: [], credentials: [], leads: [],
   };
 
   /* ───────── accounts ───────── */

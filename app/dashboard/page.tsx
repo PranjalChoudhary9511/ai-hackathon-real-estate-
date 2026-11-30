@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, CalendarCheck2, Heart, MessageCircle, Plus, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BellRing, CalendarCheck2, Heart, MessageCircle, Plus, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { ListingCard } from "@/components/property/listing-card";
 import { ButtonLink } from "@/components/ui/button";
@@ -14,14 +14,22 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const user = await requireUser("/dashboard");
-  const [profile, saved, visits, matches, convs, family] = await Promise.all([
+  const [profile, saved, visits, matches, convs, family, searches] = await Promise.all([
     one("lifestyle_profiles", { user_id: user.id }),
     getFavoriteIds(user.id),
     visitsForSeeker(user.id),
     db.select("matches", {}).then((ms) => ms.filter((m) => m.user_a === user.id || m.user_b === user.id)),
     db.select("conversations", { contains: { participants: user.id } }),
     db.select("family_members", { eq: { owner_id: user.id } }),
+    db.select("saved_searches", { eq: { user_id: user.id }, order: { col: "created_at", asc: false }, limit: 4 }),
   ]);
+  // Saved searches: live match counts, and what's new since they saved it (real listing dates only).
+  const alerts = await Promise.all(
+    searches.map(async (s) => {
+      const { items } = await searchProperties(s.params);
+      return { ...s, total: items.length, fresh: items.filter((i) => i.created_at > s.created_at).length, href: `/search?${new URLSearchParams(s.params).toString()}` };
+    }),
+  );
   const upcoming = visits.filter((v) => ["requested", "confirmed", "rescheduled"].includes(v.visit.status) && new Date(v.visit.starts_at).getTime() > nowMs());
   const next = upcoming[0];
 
@@ -91,6 +99,27 @@ export default async function DashboardPage() {
         </div>
         <ButtonLink href="/dashboard/family" variant="light"><Plus className="h-4 w-4" /> Add member</ButtonLink>
       </div>
+
+      {alerts.length > 0 && (
+        <section>
+          <p className="eyebrow">Your alerts</p>
+          <h2 className="display mt-1 text-4xl">Saved searches</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {alerts.map((a) => (
+              <Link key={a.id} href={a.href} className="group flex items-center gap-4 rounded-[14px] border border-line p-4 transition hover:border-ink/30">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-terra-50"><BellRing className="h-5 w-5 text-terra" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{a.name}</span>
+                  <span className="block text-sm text-muted">
+                    {a.total} home{a.total === 1 ? "" : "s"} match now{a.fresh > 0 && <span className="font-semibold text-terra"> · {a.fresh} new since you saved</span>}
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-muted transition group-hover:translate-x-0.5" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section>
         <div className="mb-5 flex items-end justify-between">

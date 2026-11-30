@@ -264,3 +264,19 @@ export async function localityStats(localityId: string) {
   const props = await db.select("properties", { eq: { locality_id: localityId, status: "live" } });
   return { count: props.length, rent: props.filter((p) => p.intent === "rent").length, sale: props.filter((p) => p.intent === "sale").length };
 }
+
+/* ── demand signals (real counts only — shown as honest social proof) ── */
+export async function getDemandSignals(propertyId: string) {
+  const [favs, visits] = await Promise.all([db.select("favorites", { eq: { property_id: propertyId } }), db.select("visits", { eq: { property_id: propertyId } })]);
+  const now = Date.now();
+  const week = 7 * 86400000;
+  const active = visits.filter((v) => v.status !== "cancelled");
+  return {
+    saves: favs.length,
+    upcomingVisits: active.filter((v) => {
+      const t = new Date(v.starts_at).getTime();
+      return t > now && t - now < week;
+    }).length,
+    requestsThisWeek: active.filter((v) => now - new Date(v.created_at).getTime() < week).length,
+  };
+}

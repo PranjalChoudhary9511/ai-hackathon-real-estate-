@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Instrument_Serif } from "next/font/google";
 import { Toaster } from "sonner";
+import { FunnelHost } from "@/components/funnel/funnel-host";
 import { CompareTray } from "@/components/site/compare-tray";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <div className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />
         <CompareTray />
+        <FunnelHost userId={user?.id ?? null} />
         <Toaster position="top-center" toastOptions={{ style: { borderRadius: 12, fontFamily: "var(--font-figtree)" } }} />
       </body>
     </html>

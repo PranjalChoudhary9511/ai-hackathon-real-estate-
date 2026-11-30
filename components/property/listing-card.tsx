@@ -3,13 +3,15 @@
 import { AnimatePresence, motion } from "motion/react";
 import { BadgeCheck, ChevronLeft, ChevronRight, Columns3, Heart, Rotate3d, TrainFront } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { toggleFavoriteAction } from "@/app/actions/favorites";
 import { Badge } from "@/components/ui/primitives";
 import type { ListingCard as Card } from "@/lib/data/properties";
 import { useCompare } from "@/lib/stores/compare";
+import { useFunnel } from "@/lib/stores/funnel";
+import { useMounted } from "@/lib/hooks";
 import { CATEGORY_LABEL, cn, daysAgo, priceLabel } from "@/lib/utils";
 
 export function ListingCard({
@@ -28,10 +30,12 @@ export function ListingCard({
   className?: string;
 }) {
   const [idx, setIdx] = useState(0);
-  const [isSaved, setSaved] = useState(saved);
+  const [override, setOverride] = useState<boolean | null>(null);
   const [, start] = useTransition();
+  const mounted = useMounted();
   const router = useRouter();
-  const pathname = usePathname();
+  const guestHas = useFunnel((s) => s.guestSaved.some((g) => g.id === card.id));
+  const isSaved = override ?? (saved || (mounted && guestHas));
   const compare = useCompare();
   const inCompare = compare.items.some((i) => i.id === card.id);
   const photos = card.photos.length ? card.photos : ["/placeholder.jpg"];
@@ -85,14 +89,27 @@ export function ListingCard({
           aria-label={isSaved ? "Remove from saved" : "Save"}
           onClick={(e) => {
             e.preventDefault();
+            const f = useFunnel.getState();
+            // Signed out: save on this device right away (no wall), then offer an account to keep it.
+            if (!f.authed) {
+              const added = f.toggleGuest({ id: card.id, slug: card.slug, title: card.title, photo: photos[0]!, price: card.price, intent: card.intent, category: card.category, bhk: card.bhk, locality: { slug: card.locality.slug, name: card.locality.name } });
+              setOverride(null);
+              if (!added) return void toast("Removed from your shortlist");
+              const n = useFunnel.getState().guestSaved.length;
+              // Second save is the moment a shortlist becomes worth keeping — ask once, gently.
+              if (n === 2 && useFunnel.getState().claimNudge("auth_shortlist", 3)) return useFunnel.getState().openAuth("shortlist");
+              toast.success("Saved to your shortlist", { description: "Kept on this device. Sign up free to keep it everywhere.", action: { label: "Keep it", onClick: () => useFunnel.getState().openAuth("save") } });
+              return;
+            }
             const next = !isSaved;
-            setSaved(next);
+            setOverride(next);
             start(async () => {
               const r = await toggleFavoriteAction(card.id);
               if (r.needsLogin) {
-                setSaved(false);
-                toast("Log in to save homes", { action: { label: "Log in", onClick: () => router.push(`/login?next=${encodeURIComponent(pathname)}`) } });
-              } else toast.success(r.saved ? "Saved to your shortlist" : "Removed from shortlist");
+                setOverride(null);
+                useFunnel.getState().setAuthed(false);
+                useFunnel.getState().openAuth("save");
+              } else toast.success(r.saved ? "Saved to your shortlist" : "Removed from shortlist", r.saved ? { action: { label: "View", onClick: () => router.push("/dashboard/saved") } } : undefined);
             });
           }}
           className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 backdrop-blur transition hover:scale-105"
