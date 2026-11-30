@@ -116,11 +116,15 @@ export function Room({ floor = "parquet", walls = true, wallColor, children }: {
       </RoundedBox>
       {/* floor finish */}
       {floor === "grass" ? (
-        <RoundedBox args={[ROOM + 0.4, 0.08, ROOM + 0.4]} radius={0.16} smoothness={4} position={[0, -0.02, 0]} receiveShadow>
+        <RoundedBox args={[ROOM + 0.4, 0.08, ROOM + 0.4]} radius={0.035} smoothness={3} position={[0, -0.02, 0]} receiveShadow>
           <meshStandardMaterial color="#9fbf7a" roughness={1} />
         </RoundedBox>
+      ) : floor === "concrete" ? (
+        <RoundedBox args={[ROOM + 0.4, 0.08, ROOM + 0.4]} radius={0.035} smoothness={3} position={[0, -0.02, 0]} receiveShadow>
+          <meshStandardMaterial color="#d9d4cc" roughness={0.42} />
+        </RoundedBox>
       ) : (
-        <RoundedBox args={[ROOM + 0.4, 0.08, ROOM + 0.4]} radius={0.16} smoothness={4} position={[0, -0.02, 0]} receiveShadow>
+        <RoundedBox args={[ROOM + 0.4, 0.08, ROOM + 0.4]} radius={0.035} smoothness={3} position={[0, -0.02, 0]} receiveShadow>
           <FloorMaterial kind={floor} />
         </RoundedBox>
       )}
@@ -646,4 +650,22 @@ export function TaskChair({ x = 0, z = 0, rot = 0, color = PAL.charcoal }: { x?:
 /** Low oak coffee table with a rounded top. */
 export function CoffeeTable({ x = 0, z = 0, rot = 0, w = 1.1, d = 0.6, round = false }: { x?: number; z?: number; rot?: number; w?: number; d?: number; round?: boolean }) {
   return <Table x={x} z={z} rot={rot} w={w} d={d} h={0.4} round={round} />;
+}
+
+
+/* ───────────── background preloading ───────────── */
+export const MODEL_IDS = [
+  "potted_plant_01", "potted_plant_02", "side_table_01", "ceramic_vase_01", "coffee_table_round_01", "modern_coffee_table_01",
+  "modern_coffee_table_02", "mid_century_lounge_chair", "Shelf_01", "wooden_display_shelves_01", "desk_lamp_arm_01",
+  "projector_screen", "outdoor_table_chair_set_01", "planter_box_01", "wicker_basket_01", "classic_laptop",
+];
+export const TEXTURE_URLS = [
+  tex("laminate_floor_02", "diff"), tex("laminate_floor_02", "nor_gl"), tex("laminate_floor_02", "rough"),
+  tex("oak_veneer_01", "diff"), tex("oak_veneer_01", "rough"), tex("fabric_pattern_05", "nor_gl"), tex("painted_plaster_wall", "nor_gl"),
+];
+/** Warm the browser + three.js caches so the explore section renders instantly when scrolled to. */
+export function preloadAll() {
+  TEXTURE_URLS.forEach((u) => useTexture.preload(u));
+  MODEL_IDS.forEach((id) => useGLTF.preload(modelUrl(id)));
+  fetch(HDRI).catch(() => {});
 }

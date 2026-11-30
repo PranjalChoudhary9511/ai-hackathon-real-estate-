@@ -3,7 +3,7 @@
 import { RoundedBox } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
-import { Art, Bed, Desk, Glass, Island, Kitchen, MediaWall, Model, Monitor, PAL, Pendant, Room, Rug, SingleBed, WallShelf, Wardrobe, Window, WoodMaterial, FabricMaterial } from "./kit";
+import { Armchair, Art, Bed, Chair, CoffeeTable, Desk, FabricMaterial, Glass, Island, Kitchen, Model, Monitor, PAL, Pendant, Room, Rug, SingleBed, Sofa, Table, TaskChair, WallShelf, Wardrobe, Window, WoodMaterial } from "./kit";
 
 const PI = Math.PI;
 
@@ -96,8 +96,8 @@ function Parasol({ x = 0, z = 0 }: { x?: number; z?: number }) {
         <cylinderGeometry args={[0.025, 0.025, 2.3]} />
         <meshStandardMaterial color={PAL.walnut} />
       </mesh>
-      <mesh position={[0, 2.25, 0]} castShadow>
-        <coneGeometry args={[1.25, 0.42, 48, 1, true]} />
+      <mesh position={[0, 2.2, 0]} castShadow>
+        <coneGeometry args={[0.95, 0.32, 48, 1, true]} />
         <meshStandardMaterial color="#efe6d6" roughness={0.9} side={THREE.DoubleSide} />
       </mesh>
     </group>
@@ -176,6 +176,54 @@ function Mug({ x, z, y = 0.5, c = PAL.white }: { x: number; z: number; y?: numbe
   );
 }
 
+
+function Pouf({ x = 0, z = 0, rot = 0, color = PAL.terracotta }: { x?: number; z?: number; rot?: number; color?: string }) {
+  return (
+    <mesh position={[x, 0.21, z]} rotation={[0, rot, 0]} castShadow receiveShadow>
+      <cylinderGeometry args={[0.32, 0.34, 0.42, 40]} />
+      <FabricMaterial color={color} />
+    </mesh>
+  );
+}
+
+function Console({ x = 0, z = 0, rot = 0 }: { x?: number; z?: number; rot?: number }) {
+  return (
+    <group position={[x, 0, z]} rotation={[0, rot, 0]}>
+      <RoundedBox args={[1.4, 0.04, 0.4]} radius={0.012} smoothness={2} position={[0, 0.8, 0]} castShadow receiveShadow>
+        <WoodMaterial />
+      </RoundedBox>
+      <RoundedBox args={[1.3, 0.03, 0.34]} radius={0.01} smoothness={2} position={[0, 0.25, 0]} castShadow receiveShadow>
+        <WoodMaterial />
+      </RoundedBox>
+      {[-0.66, 0.66].map((lx) => (
+        <mesh key={lx} position={[lx, 0.4, 0]} castShadow>
+          <boxGeometry args={[0.04, 0.8, 0.36]} />
+          <meshStandardMaterial color={PAL.charcoal} roughness={0.45} metalness={0.3} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Bench({ x = 0, z = 0, rot = 0 }: { x?: number; z?: number; rot?: number }) {
+  return (
+    <group position={[x, 0, z]} rotation={[0, rot, 0]}>
+      <RoundedBox args={[1.3, 0.12, 0.42]} radius={0.04} smoothness={4} position={[0, 0.47, 0]} castShadow receiveShadow>
+        <FabricMaterial color={PAL.sand} />
+      </RoundedBox>
+      <RoundedBox args={[1.32, 0.04, 0.44]} radius={0.01} smoothness={2} position={[0, 0.4, 0]} castShadow>
+        <WoodMaterial />
+      </RoundedBox>
+      {[-0.6, 0.6].map((lx) => (
+        <mesh key={lx} position={[lx, 0.19, 0]} castShadow>
+          <boxGeometry args={[0.05, 0.38, 0.38]} />
+          <meshStandardMaterial color={PAL.walnut} roughness={0.5} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 /* ───────────── scenes ───────────── */
 
 function Studio() {
@@ -188,8 +236,7 @@ function Studio() {
       <Model id="side_table_01" x={-2.15} z={-0.25} rot={PI / 2} />
       <Model id="ceramic_vase_01" x={-2.15} z={-0.25} y={0.55} scale={0.7} />
       <Rug x={0.95} z={1.2} w={2.3} d={1.9} color={PAL.linen} />
-      <Model id="sofa_02" x={0.95} z={0.45} />
-      <Model id="throw_pillows_01" x={0.95} z={0.42} y={0.38} scale={0.7} />
+      <Sofa x={0.95} z={0.45} w={1.95} />
       <Model id="modern_coffee_table_01" x={0.95} z={1.55} rot={PI / 2} />
       <Mug x={0.8} z={1.5} y={0.39} c={PAL.terracotta} />
       <Plant x={-2.05} z={-2.05} />
@@ -202,22 +249,24 @@ function Studio() {
 function TwoBhk() {
   return (
     <Room>
-      <Window wall="back" at={0.2} w={1.3} />
-      <Window wall="left" at={-0.4} w={1.3} />
-      <Rug x={-0.95} z={-0.4} w={2.4} d={2.6} color={PAL.sand} />
-      <Model id="sofa_03" x={-2.0} z={-0.4} rot={PI / 2} />
-      <Model id="coffee_table_round_01" x={-0.85} z={-0.4} scale={0.82} />
-      <Model id="dining_table" x={1.3} z={-1.35} scale={0.8} />
-      {[0.85, 1.75].map((cx) => (
-        <group key={cx}>
-          <Model id="dining_chair_02" x={cx} z={-0.6} rot={PI} />
-          <Model id="dining_chair_02" x={cx} z={-2.1} />
+      <Window wall="back" at={-1.0} w={1.3} />
+      <Window wall="left" at={-0.6} w={1.1} />
+      <Rug x={-0.95} z={-1.05} w={2.5} d={1.7} color={PAL.sand} />
+      <Sofa x={-1.0} z={-2.02} w={2.2} color="#d9cfc1" />
+      <Model id="coffee_table_round_01" x={-1.0} z={-0.95} scale={0.68} />
+      <Armchair x={0.45} z={-1.05} rot={-PI / 2 - 0.3} color={PAL.terracotta} />
+      <Table x={1.35} z={0.6} rot={PI / 2} w={1.6} d={0.9} />
+      {[0.15, 1.0].map((cz) => (
+        <group key={cz}>
+          <Chair x={0.75} z={cz} rot={PI / 2} seat={PAL.sand} />
+          <Chair x={1.95} z={cz} rot={-PI / 2} seat={PAL.sand} />
         </group>
       ))}
-      <Pendant x={1.3} z={-1.35} />
-      <Bed x={1.3} z={1.45} rot={-PI / 2} duvet={PAL.sage} w={1.5} l={1.95} />
-      <Plant x={-2.05} z={-2.05} />
-      <Plant x={-2.1} z={2.05} big={false} />
+      <Pendant x={1.35} z={0.6} />
+      <Bed x={-1.4} z={1.45} rot={PI / 2} duvet={PAL.sage} w={1.5} l={1.95} />
+      <Model id="side_table_01" x={-2.15} z={0.2} rot={PI / 2} />
+      <Plant x={1.9} z={-2.05} />
+      <Plant x={2.15} z={2.1} big={false} />
     </Room>
   );
 }
@@ -229,15 +278,15 @@ function Family() {
       <Art wall="back" at={1.35} w={0.9} h={0.7} colors={["#2e6b52", "#efe6d8", "#c9744f"]} />
       <WallShelf wall="back" at={-0.4} y={1.6} w={1.4} />
       <Rug x={-0.6} z={-0.9} w={3.2} d={2.4} color={PAL.linen} />
-      <Model id="sofa_03" x={-0.6} z={-2.0} />
-      <Model id="modern_arm_chair_01" x={-1.95} z={-0.35} rot={PI / 2} />
+      <Sofa x={-0.6} z={-2.0} w={2.45} />
+      <Armchair x={-1.95} z={-0.35} rot={PI / 2} />
       <Model id="modern_coffee_table_02" x={-0.6} z={-0.75} scale={0.9} />
-      <Model id="Ottoman_01" x={0.55} z={-0.2} rot={-PI / 4} scale={0.85} />
-      <Model id="dining_table" x={0.95} z={1.35} rot={PI / 2} scale={0.85} />
+      <Pouf x={0.55} z={-0.2} rot={-PI / 4} />
+      <Table x={0.95} z={1.35} rot={PI / 2} />
       {[0.8, 1.9].map((cz) => (
         <group key={cz}>
-          <Model id="dining_chair_02" x={0.25} z={cz} rot={PI / 2} />
-          <Model id="dining_chair_02" x={1.65} z={cz} rot={-PI / 2} />
+          <Chair x={0.25} z={cz} rot={PI / 2} />
+          <Chair x={1.65} z={cz} rot={-PI / 2} />
         </group>
       ))}
       <Pendant x={0.95} z={0.95} />
@@ -281,7 +330,7 @@ function Villa() {
       <Plant x={-2.2} z={-0.6} />
       <Plant x={2.15} z={2.1} />
       <Plant x={2.2} z={-0.6} big={false} />
-      <Model id="planter_box_01" x={-0.2} z={2.25} />
+      <Model id="planter_box_01" x={-2.05} z={0.2} rot={PI / 2} />
     </Room>
   );
 }
@@ -295,7 +344,7 @@ function PrivateRoom() {
       <Model id="side_table_01" x={-2.15} z={-1.55} rot={PI / 2} />
       <Wardrobe x={1.55} z={-2.18} w={1.6} />
       <Desk x={0.0} z={-2.12} w={1.3} d={0.6} />
-      <Model id="dining_chair_02" x={0.0} z={-1.45} rot={PI} />
+      <TaskChair x={0.0} z={-1.45} rot={PI} />
       <Rug x={0.3} z={1.0} w={2.0} d={1.5} color={PAL.sand} />
       <Model id="mid_century_lounge_chair" x={0.8} z={1.35} rot={-PI / 4} scale={0.9} />
       <Plant x={2.1} z={2.05} big={false} />
@@ -312,10 +361,10 @@ function SharedRoom() {
       <SingleBed x={-0.1} z={-1.4} duvet={PAL.terracotta} />
       <Model id="side_table_01" x={-0.9} z={-2.2} />
       <Desk x={-2.17} z={1.0} rot={PI / 2} w={1.2} d={0.6} monitor={false} laptop />
-      <Model id="dining_chair_02" x={-1.55} z={1.0} rot={-PI / 2} />
+      <TaskChair x={-1.55} z={1.0} rot={-PI / 2} />
       <Wardrobe x={1.55} z={-2.18} w={1.2} />
       <Rug x={0.4} z={0.95} w={1.8} d={1.4} color={PAL.linen} />
-      <Model id="Ottoman_01" x={0.5} z={1.0} scale={0.8} />
+      <Pouf x={0.5} z={1.0} />
       <Plant x={2.1} z={2.05} big={false} />
     </Room>
   );
@@ -333,7 +382,7 @@ function CoLiving() {
       <Pendant x={0.45} z={-0.95} />
       <Pendant x={1.25} z={-0.95} />
       <Rug x={-0.9} z={1.15} w={2.6} d={2.0} color={PAL.sand} />
-      <Model id="sofa_02" x={-2.05} z={1.15} rot={PI / 2} />
+      <Sofa x={-2.05} z={1.15} rot={PI / 2} w={1.95} />
       <Model id="coffee_table_round_01" x={-0.85} z={1.2} scale={0.7} />
       <Model id="mid_century_lounge_chair" x={0.55} z={1.6} rot={-PI / 2 - 0.4} scale={0.9} />
       <Plant x={-2.05} z={-2.05} />
@@ -348,13 +397,12 @@ function Flatmates() {
       <Window wall="back" at={-0.6} w={1.6} />
       <Window wall="left" at={0.4} w={1.4} />
       <Rug x={0.15} z={0.3} w={3.0} d={2.6} color={PAL.linen} />
-      <Model id="modern_arm_chair_01" x={-0.9} z={0.0} rot={PI / 2 - 0.35} />
-      <Model id="modern_arm_chair_01" x={1.25} z={0.55} rot={-PI / 2 - 0.35} />
+      <Armchair x={-0.9} z={0.0} rot={PI / 2 - 0.35} />
+      <Armchair x={1.25} z={0.55} rot={-PI / 2 - 0.35} />
       <Model id="coffee_table_round_01" x={0.2} z={0.3} scale={0.75} />
       <Mug x={0.05} z={0.25} y={0.37} c={PAL.terracotta} />
       <Mug x={0.35} z={0.4} y={0.37} c={PAL.sage} />
       <Model id="Shelf_01" x={1.4} z={-2.35} />
-      <Model id="throw_pillows_01" x={-1.6} z={1.7} scale={0.8} />
       <Plant x={-2.05} z={-2.05} />
       <Plant x={2.1} z={2.05} big={false} />
       <Pendant x={0.2} z={0.3} y={1.9} />
@@ -374,7 +422,7 @@ function HotDesk() {
           {[-0.95, 0.0, 0.95, 1.85].map((mx) => (
             <group key={mx}>
               <Monitor x={mx - 0.05} z={rz - 0.22} />
-              <Model id="dining_chair_02" x={mx - 0.05} z={rz + 0.65} rot={PI} />
+              <TaskChair x={mx - 0.05} z={rz + 0.65} rot={PI} />
             </group>
           ))}
         </group>
@@ -395,13 +443,13 @@ function Cabin() {
       <Glass x={-1.05} z={0.35} w={2.9} />
       <Glass x={0.4} z={-1.05} rot={PI / 2} w={2.9} />
       <Desk x={-1.25} z={-1.85} w={1.6} d={0.75} />
-      <Model id="modern_arm_chair_01" x={-1.25} z={-1.05} rot={PI} scale={0.9} />
+      <Armchair x={-1.25} z={-1.05} rot={PI} />
       <Model id="Shelf_01" x={-2.35} z={-0.45} rot={PI / 2} />
       <Model id="potted_plant_02" x={-0.2} z={-2.05} />
       <Desk x={1.45} z={0.2} rot={-PI / 2} w={1.3} d={0.7} />
-      <Model id="dining_chair_02" x={0.85} z={0.2} rot={PI / 2} />
+      <TaskChair x={0.85} z={0.2} rot={PI / 2} />
       <Desk x={0.2} z={1.6} w={1.3} d={0.7} />
-      <Model id="dining_chair_02" x={0.2} z={2.2} rot={PI} />
+      <TaskChair x={0.2} z={2.2} rot={PI} />
       <Plant x={2.15} z={2.1} />
       <Plant x={-2.05} z={2.05} big={false} />
     </Room>
@@ -427,8 +475,8 @@ function Meeting() {
         ))}
         {[-1.1, -0.35, 0.4, 1.15].map((cz) => (
           <group key={cz}>
-            <Model id="dining_chair_02" x={-0.95} z={cz} rot={PI / 2} />
-            <Model id="dining_chair_02" x={0.95} z={cz} rot={-PI / 2} />
+            <TaskChair x={-0.95} z={cz} rot={PI / 2} />
+            <TaskChair x={0.95} z={cz} rot={-PI / 2} />
           </group>
         ))}
       </group>
@@ -482,7 +530,7 @@ function ShootStudio() {
       <Desk x={1.65} z={-1.6} rot={-PI / 2} w={1.4} d={0.8} monitor={false} />
       <Mic x={1.55} z={-2.05} />
       <Mic x={1.55} z={-1.15} />
-      <Model id="dining_chair_02" x={2.25} z={-1.6} rot={-PI / 2} />
+      <TaskChair x={2.25} z={-1.6} rot={-PI / 2} />
       {[-0.4, 0.4].map((pz) => (
         <RoundedBox key={pz} args={[0.06, 0.6, 0.6]} radius={0.02} smoothness={2} position={[-2.46, 1.6, 1.3 + pz * 1.6]} castShadow>
           <FabricMaterial color={PAL.sage} />
@@ -499,11 +547,11 @@ function ListFlat() {
       <Window wall="back" at={-0.9} w={1.5} />
       <Art wall="left" at={-1.0} />
       <Rug x={-0.5} z={-0.3} w={2.8} d={2.3} color={PAL.linen} />
-      <Model id="sofa_03" x={-0.6} z={-1.9} />
+      <Sofa x={-0.6} z={-1.9} w={2.45} />
       <Model id="modern_coffee_table_02" x={-0.6} z={-0.6} scale={0.85} />
-      <Model id="modern_arm_chair_01" x={-1.95} z={0.35} rot={PI / 2} />
+      <Armchair x={-1.95} z={0.35} rot={PI / 2} />
       <Tripod360 x={0.9} z={1.15} />
-      <Model id="ClassicConsole_01" x={-2.25} z={1.7} rot={PI / 2} scale={0.8} />
+      <Console x={-2.25} z={1.7} rot={PI / 2} />
       <Plant x={2.15} z={-2.1} />
       <Plant x={-2.05} z={-2.1} big={false} />
       <Pendant x={-0.6} z={-0.6} />
@@ -516,10 +564,10 @@ function ListOffice() {
     <Room floor="concrete">
       <Window wall="back" at={0.9} w={2.0} />
       <Desk x={-1.35} z={-1.9} w={1.6} d={0.75} />
-      <Model id="dining_chair_02" x={-1.35} z={-1.2} rot={PI} />
+      <TaskChair x={-1.35} z={-1.2} rot={PI} />
       <Desk x={-2.05} z={0.4} rot={PI / 2} w={1.6} d={0.75} />
-      <Model id="dining_chair_02" x={-1.4} z={0.4} rot={-PI / 2} />
-      <Model id="round_wooden_table_01" x={1.0} z={-0.7} scale={0.75} />
+      <TaskChair x={-1.4} z={0.4} rot={-PI / 2} />
+      <Table x={1.0} z={-0.7} round w={1.15} />
       {[0, PI / 2, PI, -PI / 2].map((a) => (
         <Model key={a} id="dining_chair_02" x={1.0 + Math.sin(a) * 0.8} z={-0.7 + Math.cos(a) * 0.8} rot={a + PI} />
       ))}
@@ -542,7 +590,7 @@ function Verify() {
         <meshStandardMaterial color="#fbfaf7" roughness={0.9} />
       </mesh>
       <Model id="desk_lamp_arm_01" x={0.3} z={-2.0} y={0.76} />
-      <Model id="modern_arm_chair_01" x={-0.4} z={-0.95} rot={PI} scale={0.9} />
+      <Armchair x={-0.4} z={-0.95} rot={PI} />
       <Model id="wooden_display_shelves_01" x={-2.3} z={-0.6} rot={PI / 2} />
       <Rug x={-0.3} z={0.9} w={2.2} d={1.7} color={PAL.sand} />
       <Model id="mid_century_lounge_chair" x={0.6} z={1.2} rot={-PI * 0.7} scale={0.9} />
@@ -559,11 +607,11 @@ function Visits() {
       <Calendar at={-1.2} y={1.55} />
       <Art wall="left" at={0.9} w={0.6} h={0.8} />
       <Rug x={0.7} z={-1.6} w={1.6} d={0.9} color={PAL.terracotta} />
-      <Model id="ClassicConsole_01" x={-2.25} z={0.4} rot={PI / 2} />
+      <Console x={-2.25} z={0.4} rot={PI / 2} />
       <Model id="ceramic_vase_01" x={-2.25} z={0.2} y={0.82} scale={0.9} />
-      <Model id="painted_wooden_bench" x={-1.2} z={-2.15} scale={0.75} />
-      <Model id="Ottoman_01" x={1.0} z={0.8} scale={0.8} />
-      <Model id="modern_arm_chair_01" x={-0.3} z={1.0} rot={PI / 4} />
+      <Bench x={-1.2} z={-2.15} />
+      <Pouf x={1.0} z={0.8} />
+      <Armchair x={-0.3} z={1.0} rot={PI / 4} />
       <Plant x={2.15} z={-2.05} />
       <Plant x={-2.05} z={2.05} big={false} />
       <Pendant x={0.5} z={-0.6} />

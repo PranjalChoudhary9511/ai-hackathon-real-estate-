@@ -10,6 +10,7 @@ import { NeighborhoodTeaserLazy } from "@/components/landing/lazy";
 import { ExploreSpaces } from "@/components/landing/explore-spaces";
 import { Neighbourhoods } from "@/components/landing/neighbourhoods";
 import { LogoWall } from "@/components/landing/logo-wall";
+import { LOCALITIES } from "@/data/localities";
 import { ArrowLink, ClipImage, FadeUp, SectionIntro } from "@/components/landing/motion";
 import { getUser } from "@/lib/auth";
 import { getFavoriteIds, getFeatured, searchProperties } from "@/lib/data/properties";
@@ -62,7 +63,7 @@ export default async function Home() {
       <section className="border-b border-line bg-white pb-12 pt-6" aria-label="Basera in numbers">
         <div className="container-x mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
           {[
-            { n: 70, s: "", label: "Bangalore localities mapped" },
+            { n: LOCALITIES.length, s: "", label: "Bangalore localities mapped" },
             { n: 120, s: "+", label: "Facts checked per listing" },
             { n: 14, s: " days", label: "Max age before re-confirm" },
             { n: 0, s: "", label: "Brokerage. Ever." },

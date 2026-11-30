@@ -47,7 +47,7 @@ export async function Neighbourhoods() {
             </h2>
           </FadeUp>
           <Link href="/localities" className="group inline-flex shrink-0 items-center gap-2 self-start border-b border-ink pb-1 text-sm font-semibold uppercase tracking-[0.08em] md:self-auto">
-            All 70 localities <span className="transition-transform group-hover:translate-x-1">→</span>
+            All {LOCALITIES.length} localities <span className="transition-transform group-hover:translate-x-1">→</span>
           </Link>
         </div>
 

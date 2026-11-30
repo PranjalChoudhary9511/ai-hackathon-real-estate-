@@ -5,7 +5,7 @@ import { LOCALITIES } from "@/data/localities";
 
 export const metadata: Metadata = {
   title: "Bangalore localities",
-  description: "Rent, price per sq ft, metro access, flood risk, water and power scores for 70 Bangalore localities.",
+  description: `Rent, price per sq ft, metro access, flood risk, water and power scores for ${LOCALITIES.length} Bangalore localities.`,
 };
 
 export default function LocalitiesPage() {

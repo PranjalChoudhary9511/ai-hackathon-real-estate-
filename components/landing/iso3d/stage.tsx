@@ -1,6 +1,6 @@
 "use client";
 
-import { Environment } from "@react-three/drei";
+import { ContactShadows, Environment } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, N8AO, SMAA } from "@react-three/postprocessing";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -15,7 +15,7 @@ function Rig() {
     const cam = camera as THREE.OrthographicCamera;
     cam.position.set(10, 8.6, 10);
     cam.lookAt(0, 0.55, 0);
-    cam.zoom = Math.min(size.width / 8.1, size.height / 6.2);
+    cam.zoom = Math.min(size.width / 6.7, size.height / 5.3);
     cam.updateProjectionMatrix();
   }, [camera, size]);
   return null;
@@ -90,7 +90,7 @@ export default function Stage({ scene, hover }: { scene: Scene3DKey; hover: bool
     <div ref={host} className="relative h-full w-full">
       {!ready && (
         <div className="absolute inset-0 grid place-items-center">
-          <div className="h-[46%] w-[62%] animate-pulse rounded-[28px] bg-gradient-to-br from-[#efe9e1] to-[#e5ddd2] [transform:rotateX(55deg)_rotateZ(-45deg)]" />
+          <div className="h-[62%] w-[62%] animate-pulse rounded-[36px] bg-gradient-to-br from-[#efe9e1] to-[#e2d9cc]" style={{ transform: "scaleY(0.58) rotate(45deg)" }} />
         </div>
       )}
       {visible && (
@@ -105,10 +105,10 @@ export default function Stage({ scene, hover }: { scene: Scene3DKey; hover: bool
           style={{ opacity: ready ? 1 : 0, transition: "opacity 500ms ease" }}
         >
           <Rig />
-          <hemisphereLight args={["#fffaf2", "#d8cbb8", 0.55]} />
+          <hemisphereLight args={["#fffaf2", "#d8cbb8", 0.4]} />
           <directionalLight
             position={[5.5, 9, 3.5]}
-            intensity={2.1}
+            intensity={2.6}
             color="#fff1dc"
             castShadow
             shadow-mapSize={[2048, 2048]}
@@ -121,9 +121,10 @@ export default function Stage({ scene, hover }: { scene: Scene3DKey; hover: bool
             shadow-camera-bottom={-5}
           />
           <Suspense fallback={null}>
-            <Environment files={HDRI} environmentIntensity={0.75} />
+            <Environment files={HDRI} environmentIntensity={0.65} />
             <Turntable hover={hover} started={ready}>
               <Scene />
+              <ContactShadows position={[0, 0.025, 0]} scale={5.2} resolution={512} blur={2.4} opacity={0.5} far={1.6} color="#3b2a1c" frames={1} />
             </Turntable>
             <EffectComposer multisampling={0} enableNormalPass={false}>
               <N8AO aoRadius={0.6} distanceFalloff={0.6} intensity={2.6} quality="medium" color="#3a2c20" halfRes={false} />

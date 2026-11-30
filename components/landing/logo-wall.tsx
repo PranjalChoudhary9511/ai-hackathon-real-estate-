@@ -104,17 +104,17 @@ export function LogoWall() {
         </p>
 
         {/* Row 1 · the headline work hubs */}
-        <ul className="mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-center lg:gap-x-12">
+        <ul className="mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 xl:flex xl:justify-center xl:gap-x-12">
           {TECH_PARKS.map((p) => (
             <li key={p.name}>
               <Link
                 href={`/localities/${p.slug}`}
                 className="group/park inline-flex flex-col items-center gap-1 rounded-md px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-terra/40"
               >
-                <span className="inline-flex items-center gap-2.5 text-[17px] font-semibold tracking-tight text-ink transition-colors duration-300 md:text-[19px]">
-                  <Building2 className="h-5 w-5 text-muted transition-colors duration-300 group-hover/park:text-terra" strokeWidth={1.75} />
+                <span className="inline-flex items-center gap-2.5 text-center text-[15px] font-semibold leading-tight tracking-tight text-ink sm:text-[17px] transition-colors duration-300 md:text-[19px]">
+                  <Building2 className="hidden h-5 w-5 shrink-0 text-muted sm:block transition-colors duration-300 group-hover/park:text-terra" strokeWidth={1.75} />
                   {p.name}
-                  <ArrowUpRight className="-ml-1 h-4 w-4 -translate-x-1 text-terra opacity-0 transition-all duration-300 group-hover/park:translate-x-0 group-hover/park:opacity-100" />
+                  <ArrowUpRight className="-ml-1 hidden h-4 w-4 shrink-0 sm:block -translate-x-1 text-terra opacity-0 transition-all duration-300 group-hover/park:translate-x-0 group-hover/park:opacity-100" />
                 </span>
                 <span className="text-[12px] text-muted">{p.near}</span>
               </Link>
@@ -125,7 +125,7 @@ export function LogoWall() {
 
       <div className="mt-12 space-y-3 md:mt-14">
         {/* Row 2 · localities, drifting left */}
-        <Marquee duration="110s" label="Bangalore localities on Basera">
+        <Marquee duration="280s" label="Bangalore localities on Basera">
           {(copy) =>
             ORDERED_LOCALITIES.map((l) => (
               <Link
@@ -144,7 +144,7 @@ export function LogoWall() {
         </Marquee>
 
         {/* Row 3 · what we verify, drifting right */}
-        <Marquee duration="80s" reverse label="What Basera verifies">
+        <Marquee duration="75s" reverse label="What Basera verifies">
           {() =>
             CHECKS.map(([Icon, label]) => (
               <span key={label} className="inline-flex items-center gap-2.5 whitespace-nowrap text-[15px] font-medium text-ink-2">

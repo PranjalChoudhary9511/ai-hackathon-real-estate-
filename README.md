@@ -9,7 +9,7 @@ pnpm install
 pnpm dev            # http://localhost:3000
 ```
 
-Without any keys the app runs on a **local JSON database** (`.data/db.json`), seeded automatically with 70 Bangalore localities, ~135 listings (rent, sale, PG/co-living, offices, coworking), 360° tours, floor plans, 120+ metrics per listing, ~150 flatmate profiles and demo conversations. Delete `.data/` to reseed.
+Without any keys the app runs on a **local JSON database** (`.data/db.json`), seeded automatically with 66 Bangalore localities, ~135 listings (rent, sale, PG/co-living, offices, coworking), 360° tours, floor plans, 120+ metrics per listing, ~150 flatmate profiles and demo conversations. Delete `.data/` to reseed.
 
 **Demo accounts** (password `basera-demo-2026`, or use the one-click buttons on `/login`):
 

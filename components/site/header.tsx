@@ -198,7 +198,7 @@ function LocalityPalette({ open, onClose }: { open: boolean; onClose: () => void
                   if (e.key === "Enter" && results[i]) go(results[i]!.slug);
                   if (e.key === "Escape") close();
                 }}
-                placeholder="Search 70 Bangalore localities…"
+                placeholder={`Search ${LOCALITIES.length} Bangalore localities…`}
                 className="h-14 flex-1 bg-transparent text-base outline-none"
               />
               <kbd className="rounded bg-sand px-1.5 py-0.5 text-[11px] font-semibold text-ink-2">esc</kbd>

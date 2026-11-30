@@ -80,6 +80,14 @@ export function ExploreSpaces() {
     return () => cancelAnimationFrame(id);
   }, [tab]);
 
+  // Warm the 3D asset caches in the background as soon as the landing page is idle.
+  useEffect(() => {
+    const run = () => import("./iso3d/kit").then((m) => m.preloadAll());
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run);
+    else setTimeout(run, 1500);
+  }, []);
+
   const scrollBy = (dir: 1 | -1) => {
     const el = track.current;
     if (!el) return;
