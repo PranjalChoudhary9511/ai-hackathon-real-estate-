@@ -380,6 +380,11 @@ export interface Lead {
   source: string;
   user_id: string | null;
   created_at: string;
+  /** Double opt-in for alerts: set when they click the confirm link (or save while signed in). */
+  confirmed_at?: string | null;
+  unsubscribed_at?: string | null;
+  /** Last email sent for this lead — used for digests ("new since") and throttling. */
+  last_sent_at?: string | null;
 }
 
 /* ---------- Local-only auth table (JSON driver) ---------- */

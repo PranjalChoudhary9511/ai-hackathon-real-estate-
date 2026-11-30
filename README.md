@@ -31,6 +31,15 @@ Without any keys the app runs on a **local JSON database** (`.data/db.json`), se
 
 Set `ANTHROPIC_API_KEY` to power the profile-builder concierge chat (tool use fills the profile form live) and AI photo tagging in the listing wizard (room detection + quality checks). Both have deterministic offline fallbacks, so the demo works without a key.
 
+## Optional: email (alerts + owner estimates)
+
+Set `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified in Resend) to send real email. Without a key, every email is written to `.data/outbox/` and can be previewed at **`/dev-outbox`**.
+
+- **Search alerts** are double opt-in: guests get a confirmation email (with what matches right now) and nothing else until they click it. Signed-in users who tap "Save search & alert me" are opted in directly.
+- **Instant alerts** go out when a listing goes live (admin approval or relist). **Daily digests** run from `/api/cron/alerts` (scheduled in `vercel.json`, protected by `CRON_SECRET`).
+- Every email has a one-click unsubscribe (`List-Unsubscribe` + `/alerts` page). Sign-up emails are capped at 3 per address per day.
+- Supabase: run `supabase/migrations/0002_funnels.sql` and `0003_lead_emails.sql`.
+
 ## Deploy to Vercel
 
 1. Push this repo to GitHub and import it in Vercel (framework: Next.js, package manager: pnpm).

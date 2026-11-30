@@ -1,4 +1,6 @@
 import "server-only";
+import { after } from "next/server";
+import { notifyNewListing } from "@/lib/alerts";
 import { db, nowIso, one } from "@/lib/db";
 import { LOCALITIES } from "@/data/localities";
 import { completeness } from "@/lib/data/seller";
@@ -65,7 +67,11 @@ export async function reviewListing(admin: Profile, id: string, decision: "appro
   if (!admin.roles.includes("admin")) return { error: "Not allowed." };
   const p = await one("properties", { id });
   if (!p) return { error: "Listing not found." };
-  if (decision === "approve") await db.update("properties", { id }, { status: "live", verified_at: nowIso(), last_confirmed_at: nowIso(), reject_reason: null, updated_at: nowIso() });
+  if (decision === "approve") {
+    await db.update("properties", { id }, { status: "live", verified_at: nowIso(), last_confirmed_at: nowIso(), reject_reason: null, updated_at: nowIso() });
+    // New verified home → email matching alerts once the response is sent.
+    if (p.status !== "live") after(() => notifyNewListing(id));
+  }
   else await db.update("properties", { id }, { status: "rejected", reject_reason: (reason || "Needs more information").slice(0, 300), updated_at: nowIso() });
   return {};
 }

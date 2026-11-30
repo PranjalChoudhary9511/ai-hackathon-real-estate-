@@ -13,7 +13,7 @@ import type { Driver, Filter } from "./index";
 const FILE = path.join(process.cwd(), ".data", "db.json");
 
 type Store = SeedData;
-const g = globalThis as unknown as { __baseraStore?: Store; __baseraDriver?: Driver; __baseraMtime?: number };
+const g = globalThis as unknown as { __baseraStore?: Store; __baseraMtime?: number };
 
 export function hashPassword(pw: string) {
   const salt = randomBytes(8).toString("hex");
@@ -95,8 +95,8 @@ function tableOf(s: Store, table: TableName) {
   return (st[table] ??= []);
 }
 
+/** Built per call (cheap — the data itself is cached in g.__baseraStore) so edits here hot-reload in dev. */
 export function jsonDriver(): Driver {
-  if (g.__baseraDriver) return g.__baseraDriver;
   const driver: Driver = {
     name: "json",
     async select<K extends TableName>(table: K, f?: Filter) {
@@ -152,7 +152,6 @@ export function jsonDriver(): Driver {
       return clone(list);
     },
   };
-  g.__baseraDriver = driver;
   return driver;
 }
 
