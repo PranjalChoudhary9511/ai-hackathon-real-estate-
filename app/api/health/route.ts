@@ -9,7 +9,7 @@ export async function GET() {
     supabaseService: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
     authSecret: !!process.env.AUTH_SECRET,
   };
-  const driver = (await supabaseReady()) ? "supabase" : isSupabaseConfigured() ? "json (Supabase schema missing — fallback)" : "json";
+  const driver = (await supabaseReady()) ? "supabase" : isSupabaseConfigured() ? "json (Supabase not set up yet — fallback)" : "json";
   const t0 = Date.now();
   try {
     const props = await db.select("properties", { eq: { status: "live" }, limit: 1 });
