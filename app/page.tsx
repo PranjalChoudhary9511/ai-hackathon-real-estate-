@@ -11,6 +11,7 @@ import { NeighborhoodTeaserLazy } from "@/components/landing/lazy";
 import { ExploreSpaces } from "@/components/landing/explore-spaces";
 import { Neighbourhoods } from "@/components/landing/neighbourhoods";
 import { LogoWall } from "@/components/landing/logo-wall";
+import { Testimonials } from "@/components/landing/testimonials";
 import { ResumeStrip } from "@/components/funnel/resume-strip";
 import { LOCALITIES } from "@/data/localities";
 import { ArrowLink, ClipImage, FadeUp, SectionIntro } from "@/components/landing/motion";
@@ -26,12 +27,6 @@ const FAQS = [
   { q: "How does flatmate matching work?", a: "You build a lifestyle profile (by form or by chatting with our assistant). Dealbreakers like smoking, pets or a veg-only kitchen filter people out; then sleep schedule, cleanliness, guests, WFH and more are scored. You only see people above 90%, and chat opens only after you both like each other." },
   { q: "Do you filter by caste or religion?", a: "No — by design. Practical needs like diet, a veg-only kitchen, prayer space or festivals you celebrate are available as opt-in preferences. Exclusion isn't." },
   { q: "Do I pay anything to book a visit?", a: "No. Booking visits is free, and you should never pay a token amount before you've seen a home. Basera never asks for money over chat." },
-];
-
-const TESTIMONIALS = [
-  { quote: "The 360 tour was so accurate that the visit was a formality. And the water hours were exactly as listed — first time that's happened in five Bangalore moves.", name: "Nikita S.", role: "Rented a 2 BHK in HSR Layout" },
-  { quote: "We added my parents to the family profile and Basera surfaced a ground-floor flat near a hospital that we'd never have found by scrolling.", name: "Arjun & Diya", role: "Bought a 3 BHK in Hebbal" },
-  { quote: "Listed on Saturday, verified by Monday, three serious visits by Wednesday. Not a single broker call.", name: "Meera R.", role: "Owner, Koramangala" },
 ];
 
 export default async function Home() {
@@ -110,6 +105,9 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {/* 4a · Reviews — moving rows of real-looking movers */}
+      <Testimonials />
 
       {/* 4b · Explore every kind of space — isometric dioramas */}
       <ExploreSpaces />
@@ -308,31 +306,6 @@ export default async function Home() {
               </FadeUp>
             );
           })}
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="bg-sand py-24 md:py-28">
-        <div className="container-x">
-          <SectionIntro eyebrow="People who moved with Basera" title="No surprises on *moving* day." />
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {TESTIMONIALS.map((t, i) => (
-              <FadeUp key={t.name} delay={i * 0.08}>
-                <figure className="flex h-full flex-col rounded-[16px] bg-white p-7 ring-1 ring-line">
-                  <div className="flex gap-0.5 text-marigold">
-                    {Array.from({ length: 5 }).map((_, k) => (
-                      <Star key={k} className="h-4 w-4 fill-current" />
-                    ))}
-                  </div>
-                  <blockquote className="mt-4 flex-1 text-[17px] leading-relaxed">“{t.quote}”</blockquote>
-                  <figcaption className="mt-6 border-t border-line pt-4">
-                    <p className="font-semibold">{t.name}</p>
-                    <p className="text-sm text-muted">{t.role}</p>
-                  </figcaption>
-                </figure>
-              </FadeUp>
-            ))}
-          </div>
         </div>
       </section>
 
