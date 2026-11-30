@@ -184,19 +184,18 @@ function SpaceCard({ card, index }: { card: Card; index: number }) {
  */
 function RoomRender({ scene, title, hover }: { scene: SceneKey; title: string; hover: boolean }) {
   const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   if (failed) return <Stage scene={scene} hover={hover} />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`/renders/${scene}.webp`}
       alt={`${title} — 3D render`}
-      loading="lazy"
-      decoding="async"
-      onLoad={() => setLoaded(true)}
+      loading="eager"
+      decoding="sync"
+      fetchPriority="high"
       onError={() => setFailed(true)}
-      className="absolute inset-0 h-full w-full object-contain transition-[transform,opacity] duration-700 ease-[cubic-bezier(.2,0,0,1)]"
-      style={{ opacity: loaded ? 1 : 0, transform: `translateY(${hover ? -8 : loaded ? 0 : 14}px) scale(${hover ? 1.045 : 1})` }}
+      className="absolute inset-0 h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(.2,0,0,1)]"
+      style={{ transform: `translateY(${hover ? -8 : 0}px) scale(${hover ? 1.045 : 1})` }}
     />
   );
 }
