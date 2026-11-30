@@ -221,6 +221,7 @@ export function formatMetric(def: MetricDefinition, value: unknown): string {
   if (def.type === "rating") return `${value}/5`;
   if (def.type === "number" || def.type === "hours") {
     const n = Number(value);
+    if (def.key === "construction_year") return String(n); // a year, not a quantity: "2016", not "2,016"
     if (def.unit === "₹") return `₹${n.toLocaleString("en-IN")}`;
     return def.unit ? `${n.toLocaleString("en-IN")} ${def.unit}` : n.toLocaleString("en-IN");
   }

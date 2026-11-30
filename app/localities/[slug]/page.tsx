@@ -11,6 +11,7 @@ import { LOCALITIES } from "@/data/localities";
 import { getUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getFavoriteIds, searchProperties } from "@/lib/data/properties";
+import { ensureInventory } from "@/lib/data/inventory";
 import type { PoiCategory } from "@/lib/types";
 import { cn, distanceKm, formatINR, walkMinutes } from "@/lib/utils";
 
@@ -30,6 +31,8 @@ export default async function LocalityPage(props: PageProps<"/localities/[slug]"
   const loc = LOCALITIES.find((x) => x.slug === slug);
   if (!loc) notFound();
 
+  // Every locality has homes to rent and to buy, whatever the base seed happened to place there.
+  for (const mode of ["rent", "buy", "coliving"]) await ensureInventory({ mode, loc: slug }, mode === "rent" ? 4 : 3);
   const user = await getUser();
   const [listings, pois, saved] = await Promise.all([
     searchProperties({ loc: slug, sort: "popular" }),

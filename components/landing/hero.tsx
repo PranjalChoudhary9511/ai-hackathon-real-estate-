@@ -60,6 +60,10 @@ const TYPES: Record<Mode, { label: string; key: string; value: string }[]> = {
     { label: "Apartment", key: "category", value: "apartment" },
     { label: "Villa", key: "category", value: "villa" },
     { label: "Independent house", key: "category", value: "independent_house" },
+    { label: "1 BHK", key: "bhk", value: "1" },
+    { label: "2 BHK", key: "bhk", value: "2" },
+    { label: "3 BHK", key: "bhk", value: "3" },
+    { label: "4+ BHK", key: "bhk", value: "4" },
   ],
   workspace: [
     { label: "Any workspace", key: "", value: "" },
@@ -139,8 +143,11 @@ function SearchPanel() {
   const submit = (slug?: string) => {
     if (mode === "flatmates") return router.push("/flatmates");
     const p = new URLSearchParams({ mode });
-    const l = slug ?? loc?.slug ?? suggestions.find((x) => x.name.toLowerCase() === q.trim().toLowerCase())?.slug;
+    const typed = q.trim().toLowerCase();
+    // Typed "kora" and hit Search without picking? Use the best suggestion rather than all of Bangalore.
+    const l = slug ?? loc?.slug ?? (typed ? (suggestions.find((x) => x.name.toLowerCase() === typed) ?? suggestions[0])?.slug : undefined);
     if (l) p.set("loc", l);
+    else if (typed) p.set("q", q.trim());
     if (budget) p.set("max", budget);
     const t = TYPES[mode][type];
     if (t?.key) p.set(t.key, t.value);

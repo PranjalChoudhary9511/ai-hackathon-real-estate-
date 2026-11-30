@@ -16,7 +16,8 @@ export function MetricsMatrix({ category, metrics }: { category: string; metrics
   const [q, setQ] = useState("");
   const [onlyVerified, setOnlyVerified] = useState(false);
 
-  const verifiedCount = defs.filter((d) => metrics[d.key]?.verified).length;
+  // Only facts that were actually shared can be verified (never "102% of shared data").
+  const verifiedCount = defs.filter((d) => metrics[d.key]?.verified && metrics[d.key]!.value !== null).length;
   const shared = defs.filter((d) => metrics[d.key] && metrics[d.key]!.value !== null).length;
   const notAvailable = defs.filter((d) => d.type === "bool" && metrics[d.key]?.value === false && metricTone(d, false) === "bad");
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getUser } from "@/lib/auth";
 import { getFavoriteIds, searchProperties, type SearchParams } from "@/lib/data/properties";
+import { ensureInventory } from "@/lib/data/inventory";
 import { LOCALITIES } from "@/data/localities";
 import { SearchView } from "@/components/search/search-view";
 
@@ -16,6 +17,8 @@ export async function generateMetadata(props: PageProps<"/search">): Promise<Met
 export default async function SearchPage(props: PageProps<"/search">) {
   const raw = await props.searchParams;
   const sp: SearchParams = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v.join(",") : v]));
+  // Every sensible search shows at least a handful of verified homes (see lib/data/inventory.ts).
+  await ensureInventory(sp);
   const [{ items, total }, user] = await Promise.all([searchProperties(sp), getUser()]);
   const saved = user ? await getFavoriteIds(user.id) : [];
   return (

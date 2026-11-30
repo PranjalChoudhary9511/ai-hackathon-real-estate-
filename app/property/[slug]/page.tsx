@@ -289,7 +289,7 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
           </div>
 
           {/* Sidebar */}
-          <aside className="space-y-4 lg:sticky lg:top-[140px] lg:self-start">
+          <aside className="space-y-4 lg:sticky lg:top-[140px] lg:max-h-[calc(100vh-156px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
             <VisitBooker
               property={p}
               slots={d.slots}

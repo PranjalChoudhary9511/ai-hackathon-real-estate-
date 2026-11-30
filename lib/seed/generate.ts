@@ -28,7 +28,9 @@ import type {
   VisitSlot,
 } from "@/lib/types";
 import { slugify } from "@/lib/utils";
-import { PHOTOS, PORTRAIT, unsplash } from "./media";
+import { PHOTOS, PHOTO_POOL, PORTRAIT, unsplash } from "./media";
+
+const BASE_PHOTOS = PHOTOS;
 import { Rng } from "./random";
 
 export const DEMO = {
@@ -40,19 +42,19 @@ export const DEMO = {
 
 export type SeedData = { [K in keyof Tables]: Tables[K][] };
 
-const SOCIETY = [
+export const SOCIETY = [
   "Banyan Courtyard", "Neelgiri Heights", "Tamarind Residency", "Cubbon Crest", "Laterite Lofts", "Gulmohar Greens",
   "Kaveri Terraces", "Jacaranda Park", "Sampige Enclave", "Mallige Residency", "Honge Gardens", "Nandi View",
   "Lakeside Arcadia", "Silver Oak Towers", "Mayflower Court", "Rain Tree Homes", "Akasha Skyhomes", "Parijata Villas",
   "Hebbal Lakefront", "Copperpod Commons", "Chirping Woods", "Tulsi Habitat", "Vana Residences", "Kadamba Grove",
 ];
-const OFFICE_NAMES = [
+export const OFFICE_NAMES = [
   "Laterite Works", "Cubbon Commons", "Indigo Hub", "The Filter Coffee Floor", "Namma Desk", "Orbit Tech Suites",
   "Bluebell Business Bay", "Silk Route Studios", "Terrace Office Co.", "Granite Square", "Pinnacle Point", "Lakeview Cowork",
 ];
-const FIRST_W = ["Ananya", "Diya", "Isha", "Kavya", "Meera", "Nikita", "Priya", "Riya", "Sanya", "Tanvi", "Aditi", "Shreya", "Pooja", "Neha", "Sneha", "Divya", "Aisha", "Fatima", "Zoya", "Sara", "Lakshmi", "Deepa", "Harini", "Keerthi", "Bhavana", "Ritika", "Simran", "Mehak", "Nandini", "Swati"];
-const FIRST_M = ["Aarav", "Arjun", "Rohan", "Karthik", "Vikram", "Siddharth", "Aditya", "Rahul", "Nikhil", "Varun", "Ishaan", "Kabir", "Yash", "Pranav", "Manish", "Imran", "Faiz", "Joel", "Kevin", "Abhishek", "Harsha", "Naveen", "Suhas", "Tejas", "Ravi", "Gaurav", "Akash", "Dev", "Omkar", "Sahil"];
-const LAST = ["Sharma", "Iyer", "Reddy", "Nair", "Rao", "Gowda", "Shetty", "Menon", "Kulkarni", "Patel", "Khan", "Das", "Mukherjee", "Fernandes", "Singh", "Verma", "Joshi", "Hegde", "Pillai", "Bhat", "Kamath", "Chatterjee", "Ali", "D'Souza", "Naidu"];
+export const FIRST_W = ["Ananya", "Diya", "Isha", "Kavya", "Meera", "Nikita", "Priya", "Riya", "Sanya", "Tanvi", "Aditi", "Shreya", "Pooja", "Neha", "Sneha", "Divya", "Aisha", "Fatima", "Zoya", "Sara", "Lakshmi", "Deepa", "Harini", "Keerthi", "Bhavana", "Ritika", "Simran", "Mehak", "Nandini", "Swati"];
+export const FIRST_M = ["Aarav", "Arjun", "Rohan", "Karthik", "Vikram", "Siddharth", "Aditya", "Rahul", "Nikhil", "Varun", "Ishaan", "Kabir", "Yash", "Pranav", "Manish", "Imran", "Faiz", "Joel", "Kevin", "Abhishek", "Harsha", "Naveen", "Suhas", "Tejas", "Ravi", "Gaurav", "Akash", "Dev", "Omkar", "Sahil"];
+export const LAST = ["Sharma", "Iyer", "Reddy", "Nair", "Rao", "Gowda", "Shetty", "Menon", "Kulkarni", "Patel", "Khan", "Das", "Mukherjee", "Fernandes", "Singh", "Verma", "Joshi", "Hegde", "Pillai", "Bhat", "Kamath", "Chatterjee", "Ali", "D'Souza", "Naidu"];
 const COMPANIES = ["Flipkart", "Swiggy", "Razorpay", "Infosys", "Wipro", "Zerodha", "Atlassian", "Google", "Microsoft", "Myntra", "CRED", "Meesho", "Goldman Sachs", "Intuit", "SAP Labs", "Accenture", "a startup"];
 const COLLEGES = ["IISc", "Christ University", "IIM Bangalore", "NIFT Bengaluru", "Jain University", "RV College", "PES University"];
 const HOBBIES = ["Running", "Cooking", "Board games", "Trekking", "Reading", "Gaming", "Yoga", "Music", "Photography", "Cycling", "Badminton", "Painting", "Stand-up comedy", "Cricket", "Football", "Dancing", "Theatre", "Coffee", "Podcasts", "Gardening"];
@@ -281,7 +283,7 @@ export function generateSeed(ids: { seeker?: string; seller?: string; admin?: st
 
 /* ───────────────────────── helpers ───────────────────────── */
 
-function makeProperty(
+export function makeProperty(
   rng: Rng, intent: Intent, category: Category, loc: Locality, idx: number, owners: string[],
   iso: (d: number) => string, dateOnly: (d: number) => string,
 ): Property {
@@ -336,12 +338,12 @@ function makeProperty(
   };
 }
 
-function ordinal(n: number) {
+export function ordinal(n: number) {
   const s = ["th", "st", "nd", "rd"], v = n % 100;
   return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]!);
 }
 
-function describe(rng: Rng, category: Category, intent: Intent, loc: Locality, bhk: number, furnishing: string) {
+export function describe(rng: Rng, category: Category, intent: Intent, loc: Locality, bhk: number, furnishing: string) {
   if (category === "coworking") return `Bright, design-led coworking in ${loc.name} with hot desks, dedicated desks and private cabins. Ergonomic chairs, redundant fibre, unlimited filter coffee and community events every week.`;
   if (category === "office") return `A ${intent === "sale" ? "pre-leased" : "plug-and-play"} office floor in ${loc.name} with a reception, boardroom, cabins and an open-plan desk zone. Full DG backup, 24×7 access and covered parking.`;
   if (category === "retail") return `Ground-floor high-street frontage in ${loc.name} with great walk-in visibility, a 3-phase connection and parking in front.`;
@@ -350,7 +352,7 @@ function describe(rng: Rng, category: Category, intent: Intent, loc: Locality, b
   return `A ${vibe} ${bhk} BHK ${category === "villa" ? "villa" : category === "independent_house" ? "independent house" : "apartment"} in ${loc.name}, ${furnishing === "furnished" ? "fully furnished" : furnishing === "semi" ? "semi-furnished with wardrobes and a modular kitchen" : "unfurnished"}. ${loc.blurb} Every number below — water, power, rules and costs — has been checked by our verification team.`;
 }
 
-function makeMetrics(rng: Rng, p: Property, loc: Locality, iso: (d: number) => string): PropertyMetric[] {
+export function makeMetrics(rng: Rng, p: Property, loc: Locality, iso: (d: number) => string): PropertyMetric[] {
   const defs = metricsFor(p.category);
   const goodWater = loc.water_score >= 7;
   const commercial = ["office", "coworking", "retail"].includes(p.category);
@@ -447,7 +449,7 @@ function makeMetrics(rng: Rng, p: Property, loc: Locality, iso: (d: number) => s
   });
 }
 
-function makeMedia(rng: Rng, p: Property, iso: (d: number) => string): PropertyMedia[] {
+export function makeMedia(rng: Rng, p: Property, iso: (d: number) => string, PHOTOS: typeof PHOTO_POOL = BASE_PHOTOS): PropertyMedia[] {
   const commercial = ["office", "coworking", "retail"].includes(p.category);
   const list: [string, string][] = commercial
     ? [[rng.pick(PHOTOS.office), "Workspace"], ...rng.sample(PHOTOS.office, 4).map((x) => [x, rng.pick(["Open desks", "Meeting room", "Cabin", "Lounge"])] as [string, string]), [PHOTOS.office_exterior[0]!, "Building"]]
@@ -473,7 +475,7 @@ function makeMedia(rng: Rng, p: Property, iso: (d: number) => string): PropertyM
   return out;
 }
 
-function makeSlots(rng: Rng, propertyId: string): VisitSlot[] {
+export function makeSlots(rng: Rng, propertyId: string): VisitSlot[] {
   const slots: VisitSlot[] = [];
   const days = rng.sample([0, 1, 2, 3, 4, 5, 6], rng.int(3, 6));
   for (const weekday of days) {
@@ -483,7 +485,7 @@ function makeSlots(rng: Rng, propertyId: string): VisitSlot[] {
   return slots;
 }
 
-function makeReview(rng: Rng, p: Property, iso: (d: number) => string): Review {
+export function makeReview(rng: Rng, p: Property, iso: (d: number) => string): Review {
   const good = [
     "Exactly as the 360 tour showed — no surprises on visit day.",
     "Water and power numbers were spot on. Owner was responsive and fair on deposit.",
@@ -499,7 +501,7 @@ function makeReview(rng: Rng, p: Property, iso: (d: number) => string): Review {
   return { id: rng.uuid(), property_id: p.id, author_name: `${rng.pick([...FIRST_W, ...FIRST_M])} ${rng.pick(LAST)[0]}.`, rating, body: rating >= 4 ? rng.pick(good) : rng.pick(mixed), created_at: iso(-rng.int(5, 200)) };
 }
 
-function makeUpdates(rng: Rng, p: Property, iso: (d: number) => string): ProjectUpdate[] {
+export function makeUpdates(rng: Rng, p: Property, iso: (d: number) => string): ProjectUpdate[] {
   const stages = ["Excavation complete", "Foundation & basement", "Structure up to 10th floor", "Façade & glazing", "MEP & interiors", "Landscaping & handover prep"];
   const done = rng.int(2, 5);
   return stages.slice(0, done).map((title, i) => ({

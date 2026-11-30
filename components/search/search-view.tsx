@@ -58,13 +58,14 @@ export function SearchView({ items, total, params, savedIds, heading }: { items:
             ))}
           </div>
           <LocalityPicker value={locs} onChange={(v) => push({ loc: v.join(",") || null, bbox: null })} />
-          <Popover label={params.max || params.min ? `${budgets.find((b) => b.value === params.min)?.label ?? "Any"} – ${budgets.find((b) => b.value === params.max)?.label ?? "Any"}` : "Budget"} active={!!(params.max || params.min)}>
+          <Popover label={params.max || params.min ? `${budgetLabel(budgets, params.min)} – ${budgetLabel(budgets, params.max)}` : "Budget"} active={!!(params.max || params.min)}>
             <div className="grid w-64 grid-cols-2 gap-2 p-4">
               <label className="text-xs font-semibold text-muted">
                 Min
                 <Select className="mt-1 h-10" value={params.min ?? ""} onChange={(e) => push({ min: e.target.value || null })}>
                   <option value="">Any</option>
                   {budgets.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
+                  {params.min && !budgets.some((b) => b.value === params.min) && <option value={params.min}>{budgetLabel(budgets, params.min)}</option>}
                 </Select>
               </label>
               <label className="text-xs font-semibold text-muted">
@@ -72,6 +73,7 @@ export function SearchView({ items, total, params, savedIds, heading }: { items:
                 <Select className="mt-1 h-10" value={params.max ?? ""} onChange={(e) => push({ max: e.target.value || null })}>
                   <option value="">Any</option>
                   {budgets.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
+                  {params.max && !budgets.some((b) => b.value === params.max) && <option value={params.max}>{budgetLabel(budgets, params.max)}</option>}
                 </Select>
               </label>
             </div>
@@ -168,6 +170,16 @@ export function SearchView({ items, total, params, savedIds, heading }: { items:
       <FilterDrawer open={drawer} onClose={() => setDrawer(false)} params={params} mode={mode} total={total} onApply={(patch) => push(patch)} pending={pending} />
     </div>
   );
+}
+
+/** Preset label, or a formatted amount for budgets set elsewhere (e.g. the landing page's "Under ₹35k"). */
+function budgetLabel(options: { value: string; label: string }[], v?: string) {
+  if (!v) return "Any";
+  const preset = options.find((b) => b.value === v)?.label;
+  if (preset) return preset;
+  const n = Number(v);
+  if (!n) return "Any";
+  return n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `₹${+(n / 1e5).toFixed(1)} L` : `₹${+(n / 1000).toFixed(1)}k`;
 }
 
 function Popover({ label, active, children }: { label: string; active?: boolean; children: React.ReactNode }) {
