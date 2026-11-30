@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { db, isSupabaseConfigured, nowIso, one } from "@/lib/db";
+import { db, nowIso, one, supabaseReady } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/db/json-driver";
 import { adminClient } from "@/lib/db/supabase-driver";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -27,7 +27,7 @@ function unsign(token: string | undefined) {
 /** Current signed-in user's profile (null if signed out). Cached per request. */
 export const getUser = cache(async (): Promise<Profile | null> => {
   let uid: string | null = null;
-  if (isSupabaseConfigured()) {
+  if (await supabaseReady()) {
     const sb = await supabaseServer();
     const { data } = await sb.auth.getUser();
     uid = data.user?.id ?? null;
@@ -60,7 +60,7 @@ async function setLocalSession(uid: string) {
 
 export async function signIn(email: string, password: string): Promise<{ error?: string }> {
   email = email.trim().toLowerCase();
-  if (isSupabaseConfigured()) {
+  if (await supabaseReady()) {
     const sb = await supabaseServer();
     const { error } = await sb.auth.signInWithPassword({ email, password });
     return error ? { error: error.message } : {};
@@ -76,7 +76,7 @@ export async function signUp(input: { name: string; email: string; password: str
   if (input.password.length < 8) return { error: "Use at least 8 characters for your password." };
   const roles: Role[] = input.role === "seller" ? ["seeker", "seller"] : ["seeker"];
   let id: string;
-  if (isSupabaseConfigured()) {
+  if (await supabaseReady()) {
     const admin = adminClient();
     const { data, error } = await admin.auth.admin.createUser({ email, password: input.password, email_confirm: true, user_metadata: { full_name: input.name } });
     if (error || !data.user) return { error: error?.message ?? "Could not create account." };
@@ -100,7 +100,7 @@ function baseProfile(id: string, name: string, email: string): Profile {
 }
 
 export async function signOut() {
-  if (isSupabaseConfigured()) {
+  if (await supabaseReady()) {
     const sb = await supabaseServer();
     await sb.auth.signOut();
   }

@@ -1,7 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { isSupabaseConfigured } from "@/lib/db";
+import { supabaseReady } from "@/lib/db";
 import { adminClient } from "@/lib/db/supabase-driver";
 
 const LOCAL_DIR = path.join(process.cwd(), ".data", "uploads");
@@ -20,7 +20,7 @@ export async function uploadFile(file: File, opts: { bucket?: "property-media" |
   const key = `${opts.folder.replace(/[^a-zA-Z0-9/_-]/g, "")}/${crypto.randomUUID()}.${ext}`;
   const bytes = Buffer.from(await file.arrayBuffer());
 
-  if (isSupabaseConfigured()) {
+  if (await supabaseReady()) {
     const sb = adminClient();
     const { error } = await sb.storage.from(bucket).upload(key, bytes, { contentType: file.type, upsert: false });
     if (error) throw new Error(error.message);

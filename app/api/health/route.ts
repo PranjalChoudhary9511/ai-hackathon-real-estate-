@@ -1,4 +1,4 @@
-import { db, isSupabaseConfigured } from "@/lib/db";
+import { db, isSupabaseConfigured, supabaseReady } from "@/lib/db";
 import { getFeatured } from "@/lib/data/properties";
 
 /** Deploy health check: which data driver is active and whether a basic read works. Never returns secret values. */
@@ -9,7 +9,7 @@ export async function GET() {
     supabaseService: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
     authSecret: !!process.env.AUTH_SECRET,
   };
-  const driver = isSupabaseConfigured() ? "supabase" : "json";
+  const driver = (await supabaseReady()) ? "supabase" : isSupabaseConfigured() ? "json (Supabase schema missing — fallback)" : "json";
   const t0 = Date.now();
   try {
     const props = await db.select("properties", { eq: { status: "live" }, limit: 1 });
