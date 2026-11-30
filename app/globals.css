@@ -233,3 +233,49 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ───────────────────────── Pricing ─────────────────────────
+   Scene motion for the plan cards (components/pricing/art.tsx) and the card materials. */
+.pr-float { animation: pr-float 5.5s ease-in-out infinite; transform-box: fill-box; }
+.pr-sway { animation: pr-sway 6s ease-in-out infinite; transform-box: fill-box; }
+.pr-breathe { animation: pr-breathe 7s ease-in-out infinite; transform-box: fill-box; }
+.pr-twinkle { animation: pr-twinkle 3.4s ease-in-out infinite; transform-box: fill-box; }
+.pr-blink { animation: pr-blink 2.2s steps(1) infinite; }
+@keyframes pr-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-7px) rotate(4deg); } }
+@keyframes pr-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes pr-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes pr-twinkle { 0%, 100% { opacity: .25; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes pr-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) {
+  .pr-float, .pr-sway, .pr-breathe, .pr-twinkle, .pr-blink { animation: none; }
+}
+
+/* Paper grain laid over the coloured cards so they feel printed, not flat. */
+.pr-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Gold foil for the top-tier price. */
+.pr-foil {
+  background: linear-gradient(100deg, #f6dc9a 0%, #e8b84a 35%, #fff1c4 52%, #d99a1f 72%, #f6dc9a 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pr-foil 7s linear infinite;
+}
+@keyframes pr-foil { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .pr-foil { animation: none; } }
+
+/* Range slider for the broker-maths calculator. */
+.pr-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: var(--pr-fill, #e6e3de); outline: none; }
+.pr-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; height: 28px; width: 28px; border-radius: 999px; background: #fff; border: 3px solid var(--color-terra); box-shadow: 0 4px 14px rgba(194, 86, 47, 0.35); cursor: grab; }
+.pr-range::-moz-range-thumb { height: 22px; width: 22px; border-radius: 999px; background: #fff; border: 3px solid var(--color-terra); box-shadow: 0 4px 14px rgba(194, 86, 47, 0.35); cursor: grab; }
+.pr-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-ink); outline-offset: 3px; }

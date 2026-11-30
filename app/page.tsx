@@ -19,6 +19,7 @@ import { getUser } from "@/lib/auth";
 import { getFavoriteIds, getFeatured, searchProperties } from "@/lib/data/properties";
 import { HERO_IMAGE, PHOTOS, unsplash } from "@/lib/seed/media";
 import { formatINR } from "@/lib/utils";
+import { plansFor } from "@/lib/pricing";
 
 const FAQS = [
   { q: "Is Every Space really broker-free?", a: "Yes. Only owners who pass identity verification (DigiLocker / Aadhaar sandbox + an ownership document) can list, and accounts posting many listings are reviewed. You chat with the owner directly; there is no brokerage." },
@@ -306,6 +307,37 @@ export default async function Home() {
               </FadeUp>
             );
           })}
+        </div>
+      </section>
+
+      {/* Pricing teaser */}
+      <section className="bg-sand py-24 md:py-32">
+        <div className="container-x grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+          <div>
+            <SectionIntro eyebrow="Pricing" title="Pay for the *platform,* never the middleman." body="One flat monthly price instead of a month's rent in brokerage. Start free; upgrade only when it earns its keep." />
+            <FadeUp className="mt-8">
+              <ArrowLink href="/pricing">See plans for seekers and owners</ArrowLink>
+            </FadeUp>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {plansFor("seeker").map((p, i) => {
+              const dark = p.tier === "pro";
+              const hot = p.tier === "plus";
+              return (
+                <FadeUp key={p.id} delay={i * 0.08}>
+                  <Link
+                    href="/pricing"
+                    className={`group block h-full rounded-[22px] p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[var(--shadow-hover)] ${dark ? "bg-night text-white" : hot ? "bg-terra text-white" : "bg-white ring-1 ring-line"}`}
+                  >
+                    <p className={`text-[11px] font-bold uppercase tracking-[0.16em] ${dark || hot ? "text-white/60" : "text-muted"}`}>{p.name}</p>
+                    <p className="display mt-3 text-[48px] leading-none num">{p.monthly === 0 ? "₹0" : formatINR(p.monthly)}</p>
+                    <p className={`mt-1 text-sm ${dark || hot ? "text-white/65" : "text-muted"}`}>{p.monthly === 0 ? "forever" : "per month"}</p>
+                    <p className={`display mt-5 text-lg italic ${dark || hot ? "text-white/85" : "text-ink-2"}`}>{p.tagline}</p>
+                  </Link>
+                </FadeUp>
+              );
+            })}
+          </div>
         </div>
       </section>
 

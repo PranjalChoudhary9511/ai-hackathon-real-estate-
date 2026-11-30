@@ -28,6 +28,7 @@ const NAV = [
   { href: "/search?mode=coliving", label: "Co-living" },
   { href: "/flatmates", label: "Flatmates" },
   { href: "/localities", label: "Localities" },
+  { href: "/pricing", label: "Pricing" },
 ];
 
 const TRANSPARENT_ROUTES = ["/", "/workspaces", "/sell"];

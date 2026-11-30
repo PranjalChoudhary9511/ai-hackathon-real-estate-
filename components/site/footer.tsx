@@ -4,8 +4,8 @@ import { Logo } from "./logo";
 
 const COLS = [
   { title: "Find", links: [["Homes to rent", "/search?mode=rent"], ["Homes to buy", "/search?mode=buy"], ["Offices & coworking", "/workspaces"], ["Co-living & PGs", "/search?mode=coliving"], ["Flatmates", "/flatmates"], ["Compare", "/compare"]] },
-  { title: "Owners", links: [["List a property", "/sell"], ["Get verified", "/sell/verify"], ["Seller dashboard", "/seller"], ["How verification works", "/how-it-works#verification"]] },
-  { title: "Every Space", links: [["How it works", "/how-it-works"], ["Localities", "/localities"], ["Visit booking", "/how-it-works#visits"], ["Trust & safety", "/how-it-works#trust"]] },
+  { title: "Owners", links: [["List a property", "/sell"], ["Get verified", "/sell/verify"], ["Owner plans", "/pricing"], ["Seller dashboard", "/seller"], ["How verification works", "/how-it-works#verification"]] },
+  { title: "Every Space", links: [["How it works", "/how-it-works"], ["Pricing", "/pricing"], ["Localities", "/localities"], ["Visit booking", "/how-it-works#visits"], ["Trust & safety", "/how-it-works#trust"]] },
 ];
 
 export function SiteFooter() {
