@@ -1,4 +1,5 @@
-import { ArrowUpRight, CalendarCheck2, Camera, ClipboardCheck, Fingerprint, MessageCircle, Rotate3d, Sparkles, Star } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
+import { CalendarGlyph, CameraGlyph, ChatGlyph, ChecklistGlyph, ClockGlyph, IdGlyph, PanoGlyph } from "@/components/icons/glyphs";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/reveal";
@@ -263,22 +264,20 @@ export default async function Home() {
           </div>
           <ol className="grid gap-3 self-end">
             {[
-              [Fingerprint, "Verify yourself", "DigiLocker / Aadhaar sandbox + an ownership document. Only the last 4 digits are stored."],
-              [ClipboardCheck, "Describe it honestly", "Location pin, pricing with a fair-price hint, and 120 facts pre-filled from your locality."],
-              [Camera, "Shoot photos & 360s", "Our AI tags every photo by room, flags dark shots and builds the tour + floor plan."],
-              [CalendarCheck2, "Open visit slots", "Pick weekly hours. Confirm, reschedule and chat from one dashboard."],
-            ].map(([Icon, t, b], i) => {
-              const I = Icon as typeof Fingerprint;
+              [<IdGlyph key="id" size={48} />, "Verify yourself", "DigiLocker / Aadhaar sandbox + an ownership document. Only the last 4 digits are stored."],
+              [<ChecklistGlyph key="ck" size={48} />, "Describe it honestly", "Location pin, pricing with a fair-price hint, and 120 facts pre-filled from your locality."],
+              [<CameraGlyph key="cam" size={48} />, "Shoot photos & 360s", "Our AI tags every photo by room, flags dark shots and builds the tour + floor plan."],
+              [<ClockGlyph key="clk" size={48} />, "Open visit slots", "Pick weekly hours. Confirm, reschedule and chat from one dashboard."],
+            ].map(([glyph, t, b], i) => {
               return (
                 <FadeUp key={t as string} delay={i * 0.08}>
-                  <li className="flex gap-4 rounded-[16px] border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-colors hover:bg-white/10">
-                    <span className="display text-4xl text-white/30">0{i + 1}</span>
-                    <div>
-                      <p className="flex items-center gap-2 text-lg font-semibold">
-                        <I className="h-5 w-5 text-terra" /> {t as string}
-                      </p>
+                  <li className="glyph-host flex items-center gap-4 rounded-[16px] border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-colors hover:bg-white/10">
+                    <span className="display self-start text-4xl text-white/30">0{i + 1}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-lg font-semibold">{t as string}</p>
                       <p className="mt-1 text-sm text-white/65">{b as string}</p>
                     </div>
+                    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[14px] bg-[#fbf6ef]">{glyph}</span>
                   </li>
                 </FadeUp>
               );
@@ -292,18 +291,15 @@ export default async function Home() {
         <SectionIntro center eyebrow="How visits work" title="From scroll to *keys* in three steps." />
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {[
-            [Rotate3d, "Tour it first", "Walk every room in 360°, read the verified facts, check the neighbourhood map."],
-            [CalendarCheck2, "Pick a slot", "Choose a date and time the owner has opened — in person or video. No calls."],
-            [MessageCircle, "Meet the owner", "Chat in-app before and after. Phone numbers stay private until you both opt in."],
-          ].map(([Icon, t, b], i) => {
-            const I = Icon as typeof Rotate3d;
+            [<PanoGlyph key="pano" size={56} />, "Tour it first", "Walk every room in 360°, read the verified facts, check the neighbourhood map."],
+            [<CalendarGlyph key="cal" size={56} />, "Pick a slot", "Choose a date and time the owner has opened — in person or video. No calls."],
+            [<ChatGlyph key="chat" size={56} />, "Meet the owner", "Chat in-app before and after. Phone numbers stay private until you both opt in."],
+          ].map(([glyph, t, b], i) => {
             return (
               <FadeUp key={t as string} delay={i * 0.1}>
-                <div className="h-full rounded-[16px] border border-line p-7 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
+                <div className="glyph-host h-full rounded-[16px] border border-line p-7 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
                   <div className="flex items-center justify-between">
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-terra-50">
-                      <I className="h-6 w-6 text-terra" />
-                    </span>
+                    <span className="grid h-[72px] w-[72px] place-items-center rounded-[18px] bg-sand">{glyph}</span>
                     <span className="display text-5xl text-line">0{i + 1}</span>
                   </div>
                   <p className="mt-6 text-xl font-semibold">{t as string}</p>

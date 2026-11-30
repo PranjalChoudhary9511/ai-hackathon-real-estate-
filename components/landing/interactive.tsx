@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, animate, type PanInfo } from "motion/react";
-import { BadgeCheck, Check, ChevronDown, Droplets, Flame, Heart, Home, IndianRupee, ScrollText, ShieldCheck, TrainFront, Waves, X, Zap } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Heart, Home, X } from "lucide-react";
+import { ChecklistGlyph, DeedGlyph, FloodGlyph, GeneratorGlyph, MetroGlyph, PowerGlyph, RupeeGlyph, WaterGlyph } from "@/components/icons/glyphs";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CountUp } from "@/components/ui/reveal";
@@ -12,14 +13,14 @@ const EASE = [0.2, 0, 0, 1] as const;
 
 /* ───────────── Section 7: honest metrics ───────────── */
 const METRICS = [
-  { icon: Droplets, label: "Water", value: "Cauvery + borewell", sub: "22 hrs supply · ₹0 tankers", tone: "good" },
-  { icon: Zap, label: "Power cuts", value: "2 / month", sub: "avg 25 min · BESCOM feeder logged", tone: "good" },
-  { icon: Flame, label: "Backup", value: "Full DG", sub: "100% of flat, not just lifts", tone: "good" },
-  { icon: Waves, label: "Flood risk", value: "Medium", sub: "waterlogged once in 3 yrs", tone: "warn" },
-  { icon: TrainFront, label: "Metro walk", value: "8 min", sub: "HSR Layout · Yellow Line", tone: "good" },
-  { icon: IndianRupee, label: "Deposit", value: "3 months", sub: "Karnataka Rent Act cap: 3", tone: "good" },
-  { icon: ScrollText, label: "House rules", value: "Bachelors ✓ Pets ✓", sub: "Non-veg ✓ · no gate curfew", tone: "good" },
-  { icon: ShieldCheck, label: "Legal", value: "A-Khata · OC ✓", sub: "K-RERA registered", tone: "good" },
+  { glyph: <WaterGlyph level={22 / 24} />, label: "Water", value: "Cauvery + borewell", sub: "22 hrs supply · ₹0 tankers", tone: "good" },
+  { glyph: <PowerGlyph cells={3} />, label: "Power cuts", value: "2 / month", sub: "avg 25 min · BESCOM feeder logged", tone: "good" },
+  { glyph: <GeneratorGlyph />, label: "Backup", value: "Full DG", sub: "100% of flat, not just lifts", tone: "good" },
+  { glyph: <FloodGlyph risk="medium" />, label: "Flood risk", value: "Medium", sub: "waterlogged once in 3 yrs", tone: "warn" },
+  { glyph: <MetroGlyph line="Yellow" />, label: "Metro walk", value: "8 min", sub: "HSR Layout · Yellow Line", tone: "good" },
+  { glyph: <RupeeGlyph />, label: "Deposit", value: "3 months", sub: "Karnataka Rent Act cap: 3", tone: "good" },
+  { glyph: <ChecklistGlyph />, label: "House rules", value: "Bachelors ✓ Pets ✓", sub: "Non-veg ✓ · no gate curfew", tone: "good" },
+  { glyph: <DeedGlyph />, label: "Legal", value: "A-Khata · OC ✓", sub: "K-RERA registered", tone: "good" },
 ] as const;
 
 export function HonestMetrics() {
@@ -42,11 +43,11 @@ export function HonestMetrics() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.5, delay: i * 0.06, ease: EASE }}
-            className="group relative min-h-[150px] overflow-hidden rounded-[16px] border border-line bg-white p-4 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)] md:p-5"
+            className="glyph-host group relative min-h-[150px] overflow-hidden rounded-[16px] border border-line bg-white p-4 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)] md:p-5"
           >
             <div className="flex items-center justify-between">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-sand">
-                <m.icon className="h-[18px] w-[18px] text-ink" />
+              <span className={cn("grid h-14 w-14 place-items-center rounded-[14px] bg-sand transition-[filter,opacity] duration-300", view === "others" && "opacity-40 grayscale")}>
+                {m.glyph}
               </span>
               <AnimatePresence mode="wait">
                 {view === "basera" ? (

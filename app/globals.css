@@ -103,6 +103,133 @@ body {
 .maplibregl-ctrl-attrib { font-size: 10px; }
 .maplibregl-popup-content { border-radius: 12px !important; padding: 0 !important; overflow: hidden; box-shadow: var(--shadow-pop) !important; }
 
+/* ───────────────────────── Basera glyphs ─────────────────────────
+   Hand-drawn duotone icons (components/icons/glyphs.tsx). Motion plays when
+   an ancestor with .glyph-host is hovered / focused. */
+:root {
+  --g-ink: #2a211c;
+  --g-paper: #fffdf9;
+  --g-terra: #c9603a;
+  --g-terra-600: #9e4320;
+  --g-terra-soft: #f4cdb8;
+  --g-water: #3f82d4;
+  --g-water-soft: #cfe3f7;
+  --g-green: #2f8a5f;
+  --g-green-soft: #cde8d9;
+  --g-gold: #eaa91f;
+  --g-gold-soft: #fbe5b1;
+  --g-red: #d2453a;
+  --g-red-soft: #f8cfca;
+  --g-wood: #b87a45;
+  --g-wood-soft: #f0d6b4;
+  --g-steel: #cfd4da;
+}
+
+.glyph { flex-shrink: 0; overflow: visible; transition: transform 0.5s var(--ease-out-soft); }
+.glyph-host:hover .glyph, .glyph-host:focus-visible .glyph { transform: translateY(-2px) rotate(-2deg); }
+
+/* reference boxes for the animated parts */
+.glyph :is(.g-blanket, .g-z, .g-bubble, .g-lift, .g-ring, .g-tear, .g-pop, .g-bolt, .g-cell, .g-train, .g-light, .g-wave, .g-smoke,
+  .g-hop, .g-stamp, .g-spin, .g-shake, .g-beat, .g-sprout, .g-dot, .g-tilt, .g-flash, .g-fall, .g-knob, .g-note, .g-cursor,
+  .g-door, .g-steam, .g-out, .g-sway, .g-ping, .g-glow, .g-window) { transform-box: fill-box; transform-origin: center; }
+.glyph .g-needle, .glyph .g-beam { transform-box: view-box; transform-origin: 24px 24px; }
+.glyph .g-beam { transform-origin: 24px 14px; }
+.glyph .g-gauge-needle { transform-box: view-box; transform-origin: 24px 31px; }
+.glyph .g-min, .glyph .g-hour { transform-box: view-box; transform-origin: 24px 23px; }
+.glyph .g-door { transform-origin: left center; }
+.glyph .g-sway { transform-origin: center bottom; }
+.glyph .g-sprout { transform-origin: center bottom; }
+.glyph .g-tear { transform-origin: left top; }
+.glyph .g-z, .glyph .g-flash, .glyph .g-smoke { opacity: 0; }
+.glyph .g-glow { opacity: 0.25; transition: opacity 0.4s; }
+.glyph .g-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.glyph .g-cursor { animation: g-blink 1.1s steps(1) infinite; }
+.glyph .g-ping { animation: g-ping 2.4s var(--ease-out-soft) infinite; }
+
+.glyph-host:is(:hover, :focus-visible) .glyph {
+  & .g-needle { animation: g-wobble 1.1s var(--ease-out-soft); }
+  & .g-gauge-needle { animation: g-wobble 1.1s var(--ease-out-soft); }
+  & .g-blanket { animation: g-tuck 0.9s var(--ease-out-soft); }
+  & .g-z { animation: g-float 1.4s ease-out infinite; }
+  & .g-bubble { animation: g-rise 1.2s ease-out var(--d, 0ms) infinite; }
+  & .g-drip { animation: g-blink 0.5s steps(1) infinite; }
+  & .g-draw { animation: g-draw 0.7s var(--ease-out-soft) var(--d, 0ms) both; }
+  & .g-lift { animation: g-lift 1s var(--ease-out-soft); }
+  & .g-ring { animation: g-ring 0.9s var(--ease-out-soft) var(--d, 0ms); }
+  & .g-tear { animation: g-tear 0.8s var(--ease-out-soft); }
+  & .g-pop { animation: g-pop 0.6s var(--ease-out-soft); }
+  & .g-bolt { animation: g-flicker 0.9s steps(1); }
+  & .g-cell { animation: g-cell 0.7s ease-out calc(var(--i, 0) * 90ms) both; }
+  & .g-train { animation: g-arrive 0.9s var(--ease-out-soft); }
+  & .g-light { animation: g-blink 0.45s steps(1) 3; }
+  & .g-wave { animation: g-wave 1.6s linear infinite; }
+  & .g-wave-slow { animation-duration: 2.6s; animation-direction: reverse; }
+  & .g-smoke { animation: g-smoke 1.4s ease-out var(--d, 0ms) infinite; }
+  & .g-gauge { animation: g-wobble 0.8s var(--ease-out-soft); }
+  & .g-hop { animation: g-hop 0.7s var(--ease-out-soft); }
+  & .g-stamp { animation: g-stamp 0.55s var(--ease-out-soft); }
+  & .g-spin { animation: g-spin 1.6s ease-in-out infinite; }
+  & .g-shake { animation: g-shake 0.5s ease-in-out 2; }
+  & .g-beat { animation: g-beat 0.9s ease-in-out infinite; }
+  & .g-sprout { animation: g-grow 0.8s var(--ease-out-soft); }
+  & .g-dot { animation: g-type 0.9s ease-in-out var(--d, 0ms) infinite; }
+  & .g-tilt { animation: g-tilt 0.7s var(--ease-out-soft) forwards; }
+  & .g-flash { animation: g-flash 0.7s ease-out; }
+  & .g-beam { animation: g-rock 1.4s ease-in-out; }
+  & .g-fall { animation: g-fall 1.1s ease-in var(--d, 0ms) infinite; }
+  & .g-arc { animation: g-arc 0.9s var(--ease-out-soft); }
+  & .g-knob { animation: g-knob 0.9s var(--ease-out-soft) var(--d, 0ms); }
+  & .g-note { animation: g-note 0.8s var(--ease-out-soft); }
+  & .g-door { animation: g-door 1.2s var(--ease-out-soft); }
+  & .g-arc-lit { animation: g-lit 1.2s ease-out var(--d, 0ms) infinite; }
+  & .g-steam { animation: g-steam 1.6s ease-out var(--d, 0ms) infinite; }
+  & .g-out { animation: g-out 1s var(--ease-out-soft); }
+  & .g-sway { animation: g-sway 0.9s var(--ease-out-soft); }
+  & .g-min { animation: g-turn 1.2s var(--ease-out-soft); }
+  & .g-hour { animation: g-turn 1.2s var(--ease-out-soft) reverse; }
+  & .g-glow { opacity: 0.75; }
+  & .g-window { fill: var(--g-gold-soft); }
+  & .g-windows { color: var(--color-terra); }
+}
+.glyph .g-windows { transition: color 0.3s; }
+
+@keyframes g-wobble { 0% { transform: rotate(0); } 20% { transform: rotate(-32deg); } 45% { transform: rotate(20deg); } 65% { transform: rotate(-9deg); } 85% { transform: rotate(3deg); } 100% { transform: rotate(0); } }
+@keyframes g-tuck { 40% { transform: translateX(3px); } }
+@keyframes g-float { 0% { opacity: 0; transform: translate(0, 4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(3px, -5px); } }
+@keyframes g-rise { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-9px) scale(1.3); } }
+@keyframes g-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes g-lift { from { transform: translateY(var(--lift, 0)); } }
+@keyframes g-ring { 40% { transform: scale(1.08); } }
+@keyframes g-tear { 0% { transform: none; opacity: 1; } 100% { transform: translate(4px, -8px) rotate(-14deg); opacity: 0; } }
+@keyframes g-pop { 0% { transform: scale(0.4) rotate(-30deg); } 60% { transform: scale(1.15) rotate(6deg); } 100% { transform: none; } }
+@keyframes g-flicker { 0%, 30%, 60%, 100% { opacity: 1; } 15%, 45% { opacity: 0.25; } }
+@keyframes g-cell { 0% { opacity: 0.15; transform: scaleY(0.4); } 100% { opacity: 1; transform: none; } }
+@keyframes g-arrive { 0% { transform: scale(0.82) translateY(-3px); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
+@keyframes g-blink { 50% { opacity: 0.2; } }
+@keyframes g-wave { to { transform: translateX(-12px); } }
+@keyframes g-smoke { 0% { opacity: 0.6; transform: none; } 100% { opacity: 0; transform: translate(4px, -7px) scale(1.6); } }
+@keyframes g-hop { 35% { transform: translateY(-6px) rotate(-8deg); } 70% { transform: translateY(0.5px); } }
+@keyframes g-stamp { 0% { transform: scale(1.5) translateY(-4px); opacity: 0.3; } 60% { transform: scale(0.9); opacity: 1; } 100% { transform: none; } }
+@keyframes g-spin { 50% { transform: scaleX(-1); } }
+@keyframes g-shake { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes g-beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.3); } 40% { transform: scale(1.05); } 60% { transform: scale(1.2); } }
+@keyframes g-grow { from { transform: scale(0.3); } }
+@keyframes g-type { 0%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-2.2px); opacity: 1; } }
+@keyframes g-tilt { to { transform: rotate(7deg); } }
+@keyframes g-flash { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes g-rock { 25% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 85% { transform: rotate(-2deg); } }
+@keyframes g-fall { 0% { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(18px); opacity: 0; } }
+@keyframes g-arc { from { stroke-dasharray: 0 100; } }
+@keyframes g-knob { 40% { transform: translateX(-6px); } }
+@keyframes g-note { 45% { transform: translateY(-4px) rotate(-4deg); } }
+@keyframes g-door { 35% { transform: scaleX(0.7) skewY(-5deg); } }
+@keyframes g-lit { 0% { opacity: 0.15; } 30% { opacity: 1; } 100% { opacity: 0.15; } }
+@keyframes g-steam { 0% { opacity: 0; transform: translateY(3px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
+@keyframes g-out { from { transform: translateY(-9px); } }
+@keyframes g-sway { 30% { transform: rotate(-8deg); } 65% { transform: rotate(5deg); } }
+@keyframes g-turn { from { transform: rotate(-360deg); } }
+@keyframes g-ping { 0% { transform: scale(0.6); opacity: 0.5; } 70%, 100% { transform: scale(1.25); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

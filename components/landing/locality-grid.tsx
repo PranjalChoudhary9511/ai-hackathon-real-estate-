@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Droplets, Search, TrainFront, Zap } from "lucide-react";
+import { Search } from "lucide-react";
+import { LineDot, PowerGlyph, WaterGlyph } from "@/components/icons/glyphs";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Chip } from "@/components/ui/primitives";
@@ -25,11 +26,11 @@ export function FloodBadge({ risk }: { risk: Locality["flood_risk"] }) {
   );
 }
 
-function Score({ icon: Icon, label, value }: { icon: typeof Droplets; label: string; value: number }) {
+function Score({ glyph, label, value }: { glyph: React.ReactNode; label: string; value: number }) {
   return (
     <div>
       <p className="flex items-center gap-1 text-[11px] text-muted">
-        <Icon className="h-3 w-3" /> {label}
+        {glyph} {label}
       </p>
       <div className="mt-1 flex items-center gap-1.5">
         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
@@ -82,7 +83,7 @@ export function LocalityGrid({ localities }: { localities: Locality[] }) {
         <AnimatePresence mode="popLayout">
           {list.map((l) => (
             <motion.div key={l.id} layout initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.25 }}>
-              <Link href={`/localities/${l.slug}`} className="group block h-full overflow-hidden rounded-[16px] border border-line bg-white transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
+              <Link href={`/localities/${l.slug}`} className="glyph-host group block h-full overflow-hidden rounded-[16px] border border-line bg-white transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
                 <div className="relative aspect-[16/9] overflow-hidden bg-sand">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={l.image_url.replace("w=1200", "w=700")} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
@@ -105,14 +106,14 @@ export function LocalityGrid({ localities }: { localities: Locality[] }) {
                     </div>
                     <div>
                       <p className="flex items-center gap-1 text-muted">
-                        <TrainFront className="h-3 w-3" /> Metro
+                        <LineDot size={12} line={l.metro_line} /> Metro
                       </p>
                       <p className="font-semibold">{l.metro_line ? `${l.metro_line} · ${l.metro_km} km` : `${l.metro_km} km`}</p>
                     </div>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4">
-                    <Score icon={Droplets} label="Water" value={l.water_score} />
-                    <Score icon={Zap} label="Power" value={l.power_score} />
+                    <Score glyph={<WaterGlyph size={18} level={l.water_score / 10} />} label="Water" value={l.water_score} />
+                    <Score glyph={<PowerGlyph size={18} cells={Math.round((l.power_score / 10) * 4)} />} label="Power" value={l.power_score} />
                   </div>
                 </div>
               </Link>

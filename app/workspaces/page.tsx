@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Armchair, BadgeCheck, Coffee, DoorClosed, Building2, Clock, Laptop, ParkingCircle, Phone, Printer, ShieldCheck, Wifi, Zap } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
+import { BoothGlyph, ChairGlyph, ClockGlyph, DoorGlyph, ExtinguisherGlyph, FloorGlyph, GeneratorGlyph, KaapiGlyph, LaptopGlyph, ParkingGlyph, PrinterGlyph, WifiGlyph } from "@/components/icons/glyphs";
 import Link from "next/link";
 import { ListingCard } from "@/components/property/listing-card";
 import { ButtonLink } from "@/components/ui/button";
@@ -27,10 +28,10 @@ export default async function WorkspacesPage() {
   const officeFrom = offices.items.filter((o) => o.intent !== "sale").reduce((m, o) => Math.min(m, o.price), Number.MAX_SAFE_INTEGER);
 
   const solutions = [
-    { icon: Laptop, title: "Hot desk", body: "Any open seat, any day. Perfect for freelancers and hybrid teams.", price: `from ${formatINR(Math.round(seatFrom * 0.7))}/mo`, href: "/search?mode=workspace&category=coworking" },
-    { icon: Armchair, title: "Dedicated desk", body: "Your own desk with lockable storage in a shared studio.", price: `from ${formatINR(seatFrom)}/mo`, href: "/search?mode=workspace&category=coworking" },
-    { icon: DoorClosed, title: "Private cabin", body: "A lockable office for 2–20 people, furnished and ready.", price: `from ${formatINR(seatFrom * 4)}/mo`, href: "/search?mode=workspace&category=coworking&seats=50" },
-    { icon: Building2, title: "Managed floor", body: "A whole floor with your branding, reception and boardroom.", price: officeFrom < Number.MAX_SAFE_INTEGER ? `from ${formatINR(officeFrom, { compact: true })}/mo` : "on request", href: "/search?mode=workspace&category=office" },
+    { glyph: <LaptopGlyph size={54} />, title: "Hot desk", body: "Any open seat, any day. Perfect for freelancers and hybrid teams.", price: `from ${formatINR(Math.round(seatFrom * 0.7))}/mo`, href: "/search?mode=workspace&category=coworking" },
+    { glyph: <ChairGlyph size={54} />, title: "Dedicated desk", body: "Your own desk with lockable storage in a shared studio.", price: `from ${formatINR(seatFrom)}/mo`, href: "/search?mode=workspace&category=coworking" },
+    { glyph: <DoorGlyph size={54} />, title: "Private cabin", body: "A lockable office for 2–20 people, furnished and ready.", price: `from ${formatINR(seatFrom * 4)}/mo`, href: "/search?mode=workspace&category=coworking&seats=50" },
+    { glyph: <FloorGlyph size={54} floor={5} total={8} />, title: "Managed floor", body: "A whole floor with your branding, reception and boardroom.", price: officeFrom < Number.MAX_SAFE_INTEGER ? `from ${formatINR(officeFrom, { compact: true })}/mo` : "on request", href: "/search?mode=workspace&category=office" },
   ];
 
   return (
@@ -58,10 +59,8 @@ export default async function WorkspacesPage() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {solutions.map((s, i) => (
             <FadeUp key={s.title} delay={i * 0.07}>
-              <Link href={s.href} className="group flex h-full flex-col rounded-[16px] border border-line p-6 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-terra-50">
-                  <s.icon className="h-6 w-6 text-terra" />
-                </span>
+              <Link href={s.href} className="glyph-host group flex h-full flex-col rounded-[16px] border border-line p-6 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
+                <span className="grid h-[72px] w-[72px] place-items-center rounded-[18px] bg-sand">{s.glyph}</span>
                 <p className="mt-6 text-xl font-semibold">{s.title}</p>
                 <p className="mt-2 flex-1 text-[15px] text-muted">{s.body}</p>
                 <p className="mt-6 text-sm font-semibold num">{s.price}</p>
@@ -108,20 +107,19 @@ export default async function WorkspacesPage() {
           <SectionIntro dark eyebrow="Verified for every workspace" title="The things that make a *workday* work." />
           <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
             {[
-              [Wifi, "Redundant fibre", "Two ISPs, measured speed"],
-              [Zap, "Full power backup", "DG coverage % listed"],
-              [Clock, "24×7 access", "Biometric entry"],
-              [Phone, "Phone booths", "Count per floor"],
-              [Coffee, "Pantry & coffee", "Unlimited filter kaapi"],
-              [Printer, "Printing & mail", "Reception handled"],
-              [ParkingCircle, "Parking", "Car & two-wheeler"],
-              [ShieldCheck, "Fire NOC & OC", "Documents checked"],
-            ].map(([Icon, t, b], i) => {
-              const I = Icon as typeof Wifi;
+              [<WifiGlyph key="g" size={50} />, "Redundant fibre", "Two ISPs, measured speed"],
+              [<GeneratorGlyph key="g" size={50} />, "Full power backup", "DG coverage % listed"],
+              [<ClockGlyph key="g" size={50} badge="24×7" />, "24×7 access", "Biometric entry"],
+              [<BoothGlyph key="g" size={50} />, "Phone booths", "Count per floor"],
+              [<KaapiGlyph key="g" size={50} />, "Pantry & coffee", "Unlimited filter kaapi"],
+              [<PrinterGlyph key="g" size={50} />, "Printing & mail", "Reception handled"],
+              [<ParkingGlyph key="g" size={50} />, "Parking", "Car & two-wheeler"],
+              [<ExtinguisherGlyph key="g" size={50} />, "Fire NOC & OC", "Documents checked"],
+            ].map(([glyph, t, b], i) => {
               return (
                 <FadeUp key={t as string} delay={i * 0.04}>
-                  <div className="h-full rounded-[16px] border border-white/10 bg-white/5 p-5">
-                    <I className="h-6 w-6 text-terra" />
+                  <div className="glyph-host h-full rounded-[16px] border border-white/10 bg-white/5 p-5 transition-colors hover:bg-white/10">
+                    <span className="grid h-16 w-16 place-items-center rounded-[14px] bg-[#fbf6ef]">{glyph}</span>
                     <p className="mt-4 font-semibold">{t as string}</p>
                     <p className="mt-1 text-sm text-white/60">{b as string}</p>
                   </div>

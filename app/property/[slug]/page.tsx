@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BadgeCheck, Bath, BedDouble, Building, CalendarDays, ChevronRight, Compass, Droplets, Eye, FileCheck2, Home, Layers, Maximize, Rotate3d, ShieldCheck, Sofa, Star, TrainFront, Users, Waves, Zap, AlertTriangle } from "lucide-react";
+import { BadgeCheck, ChevronRight, Eye, FileCheck2, Home, Rotate3d, ShieldCheck, Star, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
@@ -17,6 +17,7 @@ import { DemandPulse } from "@/components/funnel/demand-pulse";
 import { MobileCta } from "@/components/funnel/mobile-cta";
 import { RecordView } from "@/components/funnel/record-view";
 import { Avatar, Badge } from "@/components/ui/primitives";
+import { AgeGlyph, AreaGlyph, BathGlyph, BedGlyph, CalendarGlyph, ChairGlyph, CompassGlyph, FloodGlyph, FloorGlyph, MetroGlyph, PowerGlyph, SofaGlyph, TONE_LABEL, WaterGlyph, type Tone } from "@/components/icons/glyphs";
 import { getUser } from "@/lib/auth";
 import { getDemandSignals, getFavoriteIds, getPropertyDetail, recordView } from "@/lib/data/properties";
 import { takenSlots } from "@/lib/data/visits";
@@ -51,22 +52,24 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
   const m = (k: string) => metrics[k]?.value;
   const rating = d.reviews.length ? d.reviews.reduce((s, r) => s + r.rating, 0) / d.reviews.length : null;
 
+  const availableNow = new Date(p.available_from) <= new Date();
   const facts = [
-    commercial ? { icon: Users, label: "Seats", v: p.seats ? `${p.seats}` : "—" } : { icon: BedDouble, label: "Bedrooms", v: p.bhk ? `${p.bhk} BHK` : "Studio" },
-    { icon: Bath, label: "Bathrooms", v: `${p.bathrooms}` },
-    { icon: Maximize, label: "Area", v: `${p.area_sqft.toLocaleString("en-IN")} sq ft` },
-    { icon: Layers, label: "Floor", v: p.total_floors > 1 ? `${p.floor === 0 ? "Ground" : p.floor} of ${p.total_floors}` : "Independent" },
-    { icon: Sofa, label: "Furnishing", v: p.furnishing === "semi" ? "Semi-furnished" : p.furnishing[0]!.toUpperCase() + p.furnishing.slice(1) },
-    { icon: Compass, label: "Facing", v: p.facing },
-    { icon: Building, label: "Age", v: p.age_years ? `${p.age_years} yrs` : "New" },
-    { icon: CalendarDays, label: "Available", v: new Date(p.available_from) <= new Date() ? "Now" : new Date(p.available_from).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) },
+    commercial ? { glyph: <ChairGlyph />, label: "Seats", v: p.seats ? `${p.seats}` : "—" } : { glyph: <BedGlyph />, label: "Bedrooms", v: p.bhk ? `${p.bhk} BHK` : "Studio" },
+    { glyph: <BathGlyph />, label: "Bathrooms", v: `${p.bathrooms}` },
+    { glyph: <AreaGlyph />, label: "Area", v: `${p.area_sqft.toLocaleString("en-IN")} sq ft` },
+    { glyph: <FloorGlyph floor={p.floor} total={p.total_floors} />, label: "Floor", v: p.total_floors > 1 ? `${p.floor === 0 ? "Ground" : p.floor} of ${p.total_floors}` : "Independent" },
+    { glyph: <SofaGlyph level={p.furnishing} />, label: "Furnishing", v: p.furnishing === "semi" ? "Semi-furnished" : p.furnishing[0]!.toUpperCase() + p.furnishing.slice(1) },
+    { glyph: <CompassGlyph facing={p.facing} />, label: "Facing", v: p.facing },
+    { glyph: <AgeGlyph years={p.age_years} />, label: "Age", v: p.age_years ? `${p.age_years} yrs` : "New" },
+    { glyph: <CalendarGlyph date={availableNow ? new Date() : new Date(p.available_from)} now={availableNow} />, label: "Available", v: availableNow ? "Now" : new Date(p.available_from).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) },
   ];
 
-  const honest = [
-    { icon: Droplets, label: "Water", v: `${formatMetric(METRIC_BY_KEY.water_source!, m("water_source"))}`, sub: `${m("water_supply_hours") ?? "?"} hrs/day${Number(m("tanker_cost_month")) > 0 ? ` · tanker ~₹${Number(m("tanker_cost_month")).toLocaleString("en-IN")}/mo` : ""}`, tone: m("water_24x7") ? "good" : "warn" },
-    { icon: Zap, label: "Power", v: String(m("power_backup") ?? "—"), sub: `${m("power_cuts_month") ?? "?"} BESCOM cuts / month`, tone: m("power_backup") === "Full DG backup" ? "good" : "warn" },
-    { icon: TrainFront, label: "Metro", v: locality.metro_station ? `${locality.metro_station}` : "No metro nearby", sub: locality.metro_station ? `${m("metro_walk_min")} min walk · ${locality.metro_line} line` : "Bus & cab dependent", tone: locality.metro_km <= 1.5 ? "good" : "warn" },
-    { icon: Waves, label: "Flood risk", v: `${locality.flood_risk[0]!.toUpperCase()}${locality.flood_risk.slice(1)}`, sub: m("waterlogging_history") ? "Waterlogging seen in last 3 yrs" : "No waterlogging in last 3 yrs", tone: locality.flood_risk === "low" ? "good" : locality.flood_risk === "high" ? "bad" : "warn" },
+  const waterHours = Number(m("water_supply_hours") ?? 0);
+  const honest: { glyph: React.ReactNode; label: string; v: string; sub: string; tone: Tone }[] = [
+    { glyph: <WaterGlyph level={m("water_24x7") ? 1 : waterHours / 24} />, label: "Water", v: `${formatMetric(METRIC_BY_KEY.water_source!, m("water_source"))}`, sub: `${m("water_supply_hours") ?? "?"} hrs/day${Number(m("tanker_cost_month")) > 0 ? ` · tanker ~₹${Number(m("tanker_cost_month")).toLocaleString("en-IN")}/mo` : ""}`, tone: m("water_24x7") ? "good" : "warn" },
+    { glyph: <PowerGlyph backup={String(m("power_backup") ?? "")} />, label: "Power", v: String(m("power_backup") ?? "—"), sub: `${m("power_cuts_month") ?? "?"} BESCOM cuts / month`, tone: m("power_backup") === "Full DG backup" ? "good" : m("power_backup") === "None" ? "bad" : "warn" },
+    { glyph: <MetroGlyph line={locality.metro_station ? locality.metro_line : null} />, label: "Metro", v: locality.metro_station ? `${locality.metro_station}` : "No metro nearby", sub: locality.metro_station ? `${m("metro_walk_min")} min walk · ${locality.metro_line} line` : "Bus & cab dependent", tone: locality.metro_km <= 1.5 ? "good" : "warn" },
+    { glyph: <FloodGlyph risk={locality.flood_risk} />, label: "Flood risk", v: `${locality.flood_risk[0]!.toUpperCase()}${locality.flood_risk.slice(1)}`, sub: m("waterlogging_history") ? "Waterlogging seen in last 3 yrs" : "No waterlogging in last 3 yrs", tone: locality.flood_risk === "low" ? "good" : locality.flood_risk === "high" ? "bad" : "warn" },
   ];
   const rules = !commercial && p.intent !== "sale"
     ? [
@@ -146,8 +149,8 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
             <section id="overview" className="scroll-mt-40">
               <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line sm:grid-cols-4">
                 {facts.map((f) => (
-                  <div key={f.label} className="bg-white p-4">
-                    <f.icon className="h-5 w-5 text-terra" />
+                  <div key={f.label} className="glyph-host group bg-white p-4 transition-colors duration-300 hover:bg-[#fffaf4]">
+                    {f.glyph}
                     <p className="mt-2 text-xs text-muted">{f.label}</p>
                     <p className="font-semibold">{f.v}</p>
                   </div>
@@ -155,12 +158,18 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
               </div>
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
                 {honest.map((h) => (
-                  <div key={h.label} className="flex gap-3 rounded-[16px] border border-line bg-white p-4">
-                    <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", h.tone === "good" ? "bg-cubbon-50 text-cubbon" : h.tone === "bad" ? "bg-danger-50 text-danger" : "bg-marigold-50 text-[#9a6a00]")}>
-                      <h.icon className="h-5 w-5" />
+                  <div key={h.label} className="glyph-host flex gap-4 rounded-[16px] border border-line bg-white p-4 transition-[box-shadow,border-color] duration-300 hover:border-ink/15 hover:shadow-[var(--shadow-hover)]">
+                    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[14px] bg-sand">
+                      {h.glyph}
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{h.label}</p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted">{h.label}</p>
+                        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold", h.tone === "good" ? "bg-cubbon-50 text-cubbon" : h.tone === "bad" ? "bg-danger-50 text-danger" : "bg-marigold-50 text-[#8a5d00]")}>
+                          <span className={cn("h-1.5 w-1.5 rounded-full", h.tone === "good" ? "bg-cubbon" : h.tone === "bad" ? "bg-danger" : "bg-marigold")} />
+                          {TONE_LABEL[h.tone]}
+                        </span>
+                      </div>
                       <p className="font-semibold">{h.v}</p>
                       <p className="text-sm text-muted">{h.sub}</p>
                     </div>

@@ -1,20 +1,19 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import {
-  ArrowUpRight,
-  BadgeCheck,
-  Building2,
-  CalendarCheck2,
-  Droplets,
-  MapPin,
-  PhoneOff,
-  Rotate3d,
-  ShieldCheck,
-  TrainFront,
-  Users,
-  Wallet,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+  CalendarGlyph,
+  CampusGlyph,
+  ChecklistGlyph,
+  IdGlyph,
+  LineDot,
+  MatesGlyph,
+  MetroGlyph,
+  NoCallGlyph,
+  PanoGlyph,
+  PowerGlyph,
+  RupeeGlyph,
+  WaterGlyph,
+} from "@/components/icons/glyphs";
 import { LOCALITIES, POPULAR_LOCALITY_SLUGS } from "@/data/localities";
 import { FadeUp } from "@/components/landing/motion";
 import { cn } from "@/lib/utils";
@@ -30,17 +29,17 @@ const TECH_PARKS: { name: string; near: string; slug: string }[] = [
 ];
 
 /** What Basera actually checks on every listing (mirrors the FAQ claims). */
-const CHECKS: [LucideIcon, string][] = [
-  [ShieldCheck, "Owners verified via DigiLocker"],
-  [BadgeCheck, "120+ facts checked on site"],
-  [Rotate3d, "360° tour of every room, dated"],
-  [TrainFront, "Metro walk-times on every listing"],
-  [Droplets, "Water supply hours, verified"],
-  [Zap, "Power backup & cut history"],
-  [Wallet, "Deposit months shown upfront"],
-  [PhoneOff, "0 brokers · 0 spam calls"],
-  [CalendarCheck2, "Visits booked in two taps"],
-  [Users, "Flatmates matched at 90%+"],
+const CHECKS: [React.ReactNode, string][] = [
+  [<IdGlyph key="id" size={34} />, "Owners verified via DigiLocker"],
+  [<ChecklistGlyph key="ck" size={34} />, "120+ facts checked on site"],
+  [<PanoGlyph key="pano" size={34} />, "360° tour of every room, dated"],
+  [<MetroGlyph key="metro" size={34} line="Purple" />, "Metro walk-times on every listing"],
+  [<WaterGlyph key="water" size={34} level={0.8} />, "Water supply hours, verified"],
+  [<PowerGlyph key="power" size={34} cells={4} />, "Power backup & cut history"],
+  [<RupeeGlyph key="rupee" size={34} />, "Deposit months shown upfront"],
+  [<NoCallGlyph key="nocall" size={34} />, "0 brokers · 0 spam calls"],
+  [<CalendarGlyph key="cal" size={34} />, "Visits booked in two taps"],
+  [<MatesGlyph key="mates" size={34} />, "Flatmates matched at 90%+"],
 ];
 
 const popular = new Set(POPULAR_LOCALITY_SLUGS);
@@ -109,10 +108,10 @@ export function LogoWall() {
             <li key={p.name}>
               <Link
                 href={`/localities/${p.slug}`}
-                className="group/park inline-flex flex-col items-center gap-1 rounded-md px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-terra/40"
+                className="glyph-host group/park inline-flex flex-col items-center gap-1 rounded-md px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-terra/40"
               >
                 <span className="inline-flex items-center gap-2.5 text-center text-[15px] font-semibold leading-tight tracking-tight text-ink sm:text-[17px] transition-colors duration-300 md:text-[19px]">
-                  <Building2 className="hidden h-5 w-5 shrink-0 text-muted sm:block transition-colors duration-300 group-hover/park:text-terra" strokeWidth={1.75} />
+                  <CampusGlyph size={22} className="hidden text-muted/60 sm:block" />
                   {p.name}
                   <ArrowUpRight className="-ml-1 hidden h-4 w-4 shrink-0 sm:block -translate-x-1 text-terra opacity-0 transition-all duration-300 group-hover/park:translate-x-0 group-hover/park:opacity-100" />
                 </span>
@@ -132,9 +131,10 @@ export function LogoWall() {
                 key={l.slug}
                 href={`/localities/${l.slug}`}
                 tabIndex={copy === 1 ? -1 : undefined}
-                className="group/loc inline-flex items-center gap-2.5 whitespace-nowrap outline-none"
+                title={l.metro_station ? `${l.metro_line} Line · ${l.metro_station} metro` : "No metro yet"}
+                className="glyph-host group/loc inline-flex items-center gap-2.5 whitespace-nowrap outline-none"
               >
-                <MapPin className="h-4 w-4 text-terra/70 transition-colors group-hover/loc:text-terra" />
+                <LineDot line={l.metro_station ? l.metro_line : null} />
                 <span className="display text-[26px] text-ink-2 decoration-terra/60 underline-offset-[6px] transition-colors group-hover/loc:text-ink group-hover/loc:underline group-focus-visible/loc:underline md:text-[30px]">
                   {l.name}
                 </span>
@@ -146,9 +146,9 @@ export function LogoWall() {
         {/* Row 3 · what we verify, drifting right */}
         <Marquee duration="75s" reverse label="What Basera verifies">
           {() =>
-            CHECKS.map(([Icon, label]) => (
-              <span key={label} className="inline-flex items-center gap-2.5 whitespace-nowrap text-[15px] font-medium text-ink-2">
-                <Icon className="h-[18px] w-[18px] text-terra" strokeWidth={1.9} />
+            CHECKS.map(([glyph, label]) => (
+              <span key={label} className="glyph-host inline-flex items-center gap-2.5 whitespace-nowrap text-[15px] font-medium text-ink-2">
+                {glyph}
                 {label}
               </span>
             ))

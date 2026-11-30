@@ -1,4 +1,5 @@
-import { ArrowRight, BadgeCheck, Camera, CheckCircle2, FileCheck2, IndianRupee, MessageCircle, Rotate3d, ShieldCheck, Sparkles, TimerReset } from "lucide-react";
+import { ArrowRight, IndianRupee } from "lucide-react";
+import { CameraGlyph, ChatGlyph, ChecklistGlyph, ClockGlyph, DeedGlyph, IdGlyph, PanoGlyph, PhotoGlyph } from "@/components/icons/glyphs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
@@ -13,10 +14,10 @@ import { SellFaq } from "@/components/seller/sell-faq";
 export const metadata: Metadata = { title: "List your property — zero brokerage", description: "List a home, office or coworking space in Bangalore in 10 minutes. Verified owners, AI-tagged photos, 360° tours and visits booked for you." };
 
 const STEPS = [
-  { n: "01", title: "Verify", body: "Confirm you own it with a DigiLocker-style Aadhaar check and one ownership document. Takes two minutes.", icon: ShieldCheck },
-  { n: "02", title: "Describe", body: "Price, layout and 120+ honest data points — water, power, rules — prefilled from your locality.", icon: FileCheck2 },
-  { n: "03", title: "Capture", body: "Upload phone photos and a 360° photo-sphere. Our AI tags every room and flags what's missing.", icon: Camera },
-  { n: "04", title: "Go live", body: "Our verification desk reviews it, buyers book visits into your slots, and you chat directly — no brokers.", icon: BadgeCheck },
+  { n: "01", title: "Verify", body: "Confirm you own it with a DigiLocker-style Aadhaar check and one ownership document. Takes two minutes.", glyph: <IdGlyph size={52} /> },
+  { n: "02", title: "Describe", body: "Price, layout and 120+ honest data points — water, power, rules — prefilled from your locality.", glyph: <ChecklistGlyph size={52} /> },
+  { n: "03", title: "Capture", body: "Upload phone photos and a 360° photo-sphere. Our AI tags every room and flags what's missing.", glyph: <CameraGlyph size={52} /> },
+  { n: "04", title: "Go live", body: "Our verification desk reviews it, buyers book visits into your slots, and you chat directly — no brokers.", glyph: <DeedGlyph size={52} /> },
 ];
 
 export default async function SellPage() {
@@ -73,10 +74,10 @@ export default async function SellPage() {
           <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <Reveal key={s.n} delay={i * 0.06}>
-                <div className="h-full rounded-[16px] border border-line p-6 transition hover:shadow-[var(--shadow-hover)]">
+                <div className="glyph-host h-full rounded-[16px] border border-line p-6 transition hover:shadow-[var(--shadow-hover)]">
                   <div className="flex items-center justify-between">
                     <span className="display text-4xl text-terra">{s.n}</span>
-                    <s.icon className="h-6 w-6 text-ink-2" />
+                    <span className="grid h-[68px] w-[68px] place-items-center rounded-[16px] bg-sand">{s.glyph}</span>
                   </div>
                   <h3 className="mt-6 text-xl font-semibold">{s.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-muted">{s.body}</p>
@@ -97,16 +98,15 @@ export default async function SellPage() {
             </h2>
             <ul className="mt-8 space-y-4">
               {[
-                [Rotate3d, "A 360° walk-through of every room, linked to an interactive floor plan"],
-                [Sparkles, "AI-organised gallery with capture dates — no stale or stock photos"],
-                [CheckCircle2, "Your water, power and house-rule answers, stamped ‘Verified’ after our check"],
-                [MessageCircle, "In-app chat — your number stays private until you choose to share it"],
-                [TimerReset, "Visit requests only in the slots you open"],
-              ].map(([Icon, text]) => {
-                const I = Icon as typeof Rotate3d;
+                [<PanoGlyph key="g" size={40} />, "A 360° walk-through of every room, linked to an interactive floor plan"],
+                [<PhotoGlyph key="g" size={40} />, "AI-organised gallery with capture dates — no stale or stock photos"],
+                [<ChecklistGlyph key="g" size={40} />, "Your water, power and house-rule answers, stamped ‘Verified’ after our check"],
+                [<ChatGlyph key="g" size={40} />, "In-app chat — your number stays private until you choose to share it"],
+                [<ClockGlyph key="g" size={40} />, "Visit requests only in the slots you open"],
+              ].map(([glyph, text]) => {
                 return (
-                  <li key={text as string} className="flex gap-3 text-[16px] text-ink-2">
-                    <I className="mt-0.5 h-5 w-5 shrink-0 text-cubbon" /> {text as string}
+                  <li key={text as string} className="glyph-host flex items-center gap-4 text-[16px] text-ink-2">
+                    {glyph} <span>{text as string}</span>
                   </li>
                 );
               })}

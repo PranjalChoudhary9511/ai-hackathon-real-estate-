@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Activity, Droplets, IndianRupee, Ruler, TrainFront, Waves, Zap } from "lucide-react";
+import { Waves } from "lucide-react";
+import { AqiGlyph, AreaGlyph, MetroGlyph, PowerGlyph, RupeeGlyph, WaterGlyph } from "@/components/icons/glyphs";
 import Link from "next/link";
 import { ListingCard } from "@/components/property/listing-card";
 import { ButtonLink } from "@/components/ui/button";
@@ -53,12 +54,12 @@ export default async function LocalityPage(props: PageProps<"/localities/[slug]"
     .slice(0, 6);
 
   const stats = [
-    { icon: IndianRupee, label: "Avg 2 BHK rent", value: `${formatINR(loc.avg_rent_2bhk)}/mo` },
-    { icon: Ruler, label: "Avg price", value: `₹${loc.avg_price_sqft.toLocaleString("en-IN")}/sq ft` },
-    { icon: TrainFront, label: "Nearest metro", value: loc.metro_station ? `${loc.metro_station} · ${loc.metro_km} km` : `${loc.metro_km} km away` },
-    { icon: Activity, label: "Avg AQI", value: String(loc.aqi) },
-    { icon: Droplets, label: "Water reliability", value: `${loc.water_score}/10` },
-    { icon: Zap, label: "Power reliability", value: `${loc.power_score}/10` },
+    { glyph: <RupeeGlyph size={44} />, label: "Avg 2 BHK rent", value: `${formatINR(loc.avg_rent_2bhk)}/mo` },
+    { glyph: <AreaGlyph size={44} />, label: "Avg price", value: `₹${loc.avg_price_sqft.toLocaleString("en-IN")}/sq ft` },
+    { glyph: <MetroGlyph size={44} line={loc.metro_station ? loc.metro_line : null} />, label: "Nearest metro", value: loc.metro_station ? `${loc.metro_station} · ${loc.metro_km} km` : `${loc.metro_km} km away` },
+    { glyph: <AqiGlyph size={44} aqi={loc.aqi} />, label: "Avg AQI", value: String(loc.aqi) },
+    { glyph: <WaterGlyph size={44} level={loc.water_score / 10} />, label: "Water reliability", value: `${loc.water_score}/10` },
+    { glyph: <PowerGlyph size={44} cells={Math.round((loc.power_score / 10) * 4)} />, label: "Power reliability", value: `${loc.power_score}/10` },
   ];
 
   return (
@@ -87,11 +88,10 @@ export default async function LocalityPage(props: PageProps<"/localities/[slug]"
       <section className="border-b border-line">
         <div className="container-x grid grid-cols-2 gap-6 py-10 md:grid-cols-3 lg:grid-cols-6">
           {stats.map((s, i) => (
-            <FadeUp key={s.label} delay={i * 0.05}>
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
-                <s.icon className="h-3.5 w-3.5" /> {s.label}
-              </p>
-              <p className="mt-2 text-xl font-semibold num">{s.value}</p>
+            <FadeUp key={s.label} delay={i * 0.05} className="glyph-host">
+              {s.glyph}
+              <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-muted">{s.label}</p>
+              <p className="mt-1 text-xl font-semibold num">{s.value}</p>
             </FadeUp>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { BadgeCheck, CalendarCheck2, CalendarClock, Clock3, EyeOff, FileCheck2, Fingerprint, HeartHandshake, MessageCircle, PhoneOff, Scale, ShieldCheck, Sparkles, UserCheck, Users, Wallet } from "lucide-react";
+import type { ReactNode } from "react";
+import { CalendarGlyph, ChatGlyph, ChecklistGlyph, ClockGlyph, DeedGlyph, FilterGlyph, IdGlyph, MatchGlyph, MatesGlyph, NoCallGlyph, PersonCheckGlyph, PhotoGlyph, RupeeGlyph, ScaleGlyph, SlidersGlyph, WalletGlyph } from "@/components/icons/glyphs";
 import { ButtonLink } from "@/components/ui/button";
 import { Faq } from "@/components/landing/interactive";
 import { FadeUp, SectionIntro, SplitWords } from "@/components/landing/motion";
@@ -10,18 +11,16 @@ export const metadata: Metadata = {
   description: "How we verify owners and 120+ facts per home, how visit booking works, how flatmate compatibility is computed, and the trust rules we never bend.",
 };
 
-type Step = [typeof Fingerprint, string, string];
+type Step = [ReactNode, string, string];
 
 function Steps({ steps }: { steps: Step[] }) {
   return (
     <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      {steps.map(([Icon, t, b], i) => (
+      {steps.map(([glyph, t, b], i) => (
         <FadeUp key={t} delay={i * 0.07}>
-          <li className="h-full rounded-[16px] border border-line bg-white p-6">
+          <li className="glyph-host h-full rounded-[16px] border border-line bg-white p-6 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
             <div className="flex items-center justify-between">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-terra-50">
-                <Icon className="h-5 w-5 text-terra" />
-              </span>
+              <span className="grid h-16 w-16 place-items-center rounded-[16px] bg-sand">{glyph}</span>
               <span className="display text-4xl text-line">0{i + 1}</span>
             </div>
             <p className="mt-5 text-lg font-semibold">{t}</p>
@@ -63,10 +62,10 @@ export default function HowItWorksPage() {
         <div className="mt-12">
           <Steps
             steps={[
-              [Fingerprint, "Owner KYC", "DigiLocker consent (sandbox in this demo) or Aadhaar OTP, plus PAN format checks. We keep only the last 4 Aadhaar digits and a reference ID."],
-              [FileCheck2, "Proof of ownership", "An e-Khata, sale deed or BESCOM bill whose name must match the KYC name. Mismatches go to manual review."],
-              [BadgeCheck, "120+ facts checked", "Water source and hours, power cuts and backup, house rules, legal documents — reviewed by our verification desk and ticked one by one."],
-              [Clock3, "Freshness", "Owners re-confirm availability; anything not confirmed in 14 days is hidden from search automatically."],
+              [<IdGlyph key="g" size={50} />, "Owner KYC", "DigiLocker consent (sandbox in this demo) or Aadhaar OTP, plus PAN format checks. We keep only the last 4 Aadhaar digits and a reference ID."],
+              [<DeedGlyph key="g" size={50} />, "Proof of ownership", "An e-Khata, sale deed or BESCOM bill whose name must match the KYC name. Mismatches go to manual review."],
+              [<ChecklistGlyph key="g" size={50} />, "120+ facts checked", "Water source and hours, power cuts and backup, house rules, legal documents — reviewed by our verification desk and ticked one by one."],
+              [<ClockGlyph key="g" size={50} badge="14d" />, "Freshness", "Owners re-confirm availability; anything not confirmed in 14 days is hidden from search automatically."],
             ]}
           />
         </div>
@@ -89,10 +88,10 @@ export default function HowItWorksPage() {
           <div className="mt-12">
             <Steps
               steps={[
-                [CalendarClock, "Owner opens slots", "Weekly visiting hours, set once in the seller dashboard."],
-                [CalendarCheck2, "You pick a time", "Seven days of date chips, morning/afternoon/evening slots, in person or video."],
-                [UserCheck, "Owner confirms", "Or proposes a new time — you accept with one tap. Our field team can join."],
-                [MessageCircle, "Chat & visit", "Add to your calendar, chat in-app, and leave a review after the visit."],
+                [<ClockGlyph key="g" size={50} />, "Owner opens slots", "Weekly visiting hours, set once in the seller dashboard."],
+                [<CalendarGlyph key="g" size={50} />, "You pick a time", "Seven days of date chips, morning/afternoon/evening slots, in person or video."],
+                [<PersonCheckGlyph key="g" size={50} />, "Owner confirms", "Or proposes a new time — you accept with one tap. Our field team can join."],
+                [<ChatGlyph key="g" size={50} />, "Chat & visit", "Add to your calendar, chat in-app, and leave a review after the visit."],
               ]}
             />
           </div>
@@ -103,18 +102,17 @@ export default function HowItWorksPage() {
         <SectionIntro eyebrow="Trust & safety" title="Rules we *never* bend." />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            [Wallet, "No token payments", "Never pay before you've visited. Basera never asks for money over chat — report anyone who does."],
-            [PhoneOff, "Your number stays private", "Chats happen in-app. Phone numbers are shared only when both sides opt in."],
-            [EyeOff, "Honest images", "Every photo and 360° scene is dated; renders are labelled 'Representative'."],
-            [HeartHandshake, "Women-only matching", "Women can choose to see and be seen only by other women in flatmate matching."],
-            [Scale, "No caste or religion filters", "By design. Diet, a veg-only kitchen, prayer space and festivals are opt-in lifestyle preferences — exclusion isn't a feature."],
-            [ShieldCheck, "Deposit transparency", "Deposit months are on every rental card, alongside the Karnataka Rent Act's 3-month cap."],
-          ].map(([Icon, t, b], i) => {
-            const I = Icon as typeof Wallet;
+            [<WalletGlyph key="g" size={52} blocked />, "No token payments", "Never pay before you've visited. Basera never asks for money over chat — report anyone who does."],
+            [<NoCallGlyph key="g" size={52} />, "Your number stays private", "Chats happen in-app. Phone numbers are shared only when both sides opt in."],
+            [<PhotoGlyph key="g" size={52} />, "Honest images", "Every photo and 360° scene is dated; renders are labelled 'Representative'."],
+            [<MatesGlyph key="g" size={52} />, "Women-only matching", "Women can choose to see and be seen only by other women in flatmate matching."],
+            [<ScaleGlyph key="g" size={52} />, "No caste or religion filters", "By design. Diet, a veg-only kitchen, prayer space and festivals are opt-in lifestyle preferences — exclusion isn't a feature."],
+            [<RupeeGlyph key="g" size={52} />, "Deposit transparency", "Deposit months are on every rental card, alongside the Karnataka Rent Act's 3-month cap."],
+          ].map(([glyph, t, b], i) => {
             return (
               <FadeUp key={t as string} delay={i * 0.05}>
-                <div className="h-full rounded-[16px] border border-line p-6">
-                  <I className="h-6 w-6 text-terra" />
+                <div className="glyph-host h-full rounded-[16px] border border-line p-6 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
+                  <span className="grid h-[68px] w-[68px] place-items-center rounded-[16px] bg-sand">{glyph}</span>
                   <p className="mt-4 text-lg font-semibold">{t as string}</p>
                   <p className="mt-2 text-[15px] leading-relaxed text-muted">{b as string}</p>
                 </div>
@@ -129,16 +127,15 @@ export default function HowItWorksPage() {
           <SectionIntro dark eyebrow="Flatmate matching" title="How the *percentage* is made." body="No black box. Every match shows the reasons behind its score." />
           <ol className="space-y-4">
             {[
-              [Sparkles, "Build your profile", "By form or by chatting with our assistant: sleep, cleanliness, guests, noise, WFH, diet, cooking, pets, languages, hobbies, budget, localities and move-in date."],
-              [ShieldCheck, "Dealbreakers filter first", "Smoking, pets, a veg-only kitchen, flatmate gender, budget overlap and move-in window. Anyone who fails a dealbreaker is never shown."],
-              [Users, "Weighted similarity", "Soft traits are compared and weighted by what you said matters most, producing a 0–100 score plus the top reasons."],
-              [HeartHandshake, "90%+ by default", "The deck starts at 90%. A mutual like creates a match — only then does chat open."],
-            ].map(([Icon, t, b], i) => {
-              const I = Icon as typeof Sparkles;
+              [<ChatGlyph key="g" size={46} />, "Build your profile", "By form or by chatting with our assistant: sleep, cleanliness, guests, noise, WFH, diet, cooking, pets, languages, hobbies, budget, localities and move-in date."],
+              [<FilterGlyph key="g" size={46} />, "Dealbreakers filter first", "Smoking, pets, a veg-only kitchen, flatmate gender, budget overlap and move-in window. Anyone who fails a dealbreaker is never shown."],
+              [<SlidersGlyph key="g" size={46} />, "Weighted similarity", "Soft traits are compared and weighted by what you said matters most, producing a 0–100 score plus the top reasons."],
+              [<MatchGlyph key="g" size={46} pct={90} />, "90%+ by default", "The deck starts at 90%. A mutual like creates a match — only then does chat open."],
+            ].map(([glyph, t, b], i) => {
               return (
                 <FadeUp key={t as string} delay={i * 0.06}>
-                  <li className="flex gap-4 rounded-[16px] border border-white/10 bg-white/5 p-5">
-                    <I className="mt-0.5 h-5 w-5 shrink-0 text-terra" />
+                  <li className="glyph-host flex items-center gap-4 rounded-[16px] border border-white/10 bg-white/5 p-5 transition-colors hover:bg-white/10">
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[14px] bg-[#fbf6ef]">{glyph}</span>
                     <div>
                       <p className="font-semibold">{t as string}</p>
                       <p className="mt-1 text-sm text-white/65">{b as string}</p>
