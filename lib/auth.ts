@@ -35,7 +35,17 @@ export const getUser = cache(async (): Promise<Profile | null> => {
     uid = unsign((await cookies()).get(COOKIE)?.value);
   }
   if (!uid) return null;
-  return one("profiles", { id: uid });
+  const existing = await one("profiles", { id: uid });
+  if (existing || !(await supabaseReady())) return existing;
+  // Signed in through Supabase Auth but the profile row is missing (e.g. an interrupted sign-up): rebuild it.
+  const { data } = await adminClient().auth.admin.getUserById(uid);
+  const au = data.user;
+  if (!au) return null;
+  const meta = (au.user_metadata ?? {}) as { full_name?: string; phone?: string; role?: string };
+  const roles: Role[] = meta.role === "seller" ? ["seeker", "seller"] : ["seeker"];
+  const row = { ...baseProfile(uid, meta.full_name || (au.email ?? "Member").split("@")[0]!, au.email ?? ""), phone: meta.phone ?? null, roles };
+  await db.upsert("profiles", row, ["id"]);
+  return row;
 });
 
 export async function requireUser(next = "/dashboard") {
@@ -58,37 +68,73 @@ async function setLocalSession(uid: string) {
   (await cookies()).set(COOKIE, sign(uid), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30, secure: process.env.NODE_ENV === "production" });
 }
 
+export const SIGNIN_FAILED = "We couldn't sign you in with those details. Check them and try again — or create an account if you're new.";
+
 export async function signIn(email: string, password: string): Promise<{ error?: string }> {
   email = email.trim().toLowerCase();
+  if (!email || !password) return { error: SIGNIN_FAILED };
   if (await supabaseReady()) {
     const sb = await supabaseServer();
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    return error ? { error: error.message } : {};
+    return error ? { error: SIGNIN_FAILED } : {};
   }
   const cred = await one("credentials", { email });
-  if (!cred || !verifyPassword(password, cred.password_hash)) return { error: "Email or password is incorrect." };
+  if (!cred || !verifyPassword(password, cred.password_hash)) return { error: SIGNIN_FAILED };
   await setLocalSession(cred.user_id);
   return {};
 }
 
-export async function signUp(input: { name: string; email: string; password: string; role: Role }): Promise<{ error?: string; id?: string }> {
+export interface SignUpInput {
+  name: string;
+  email: string;
+  password: string;
+  role: Role;
+  phone?: string;
+}
+
+/**
+ * Creates the account, stores the details (name, email, phone, role) and signs the person in.
+ * Signing up with an email that already exists with the SAME password just signs them in, so a
+ * double-submit or a forgotten account never dead-ends; a different password points to login.
+ */
+export async function signUp(input: SignUpInput): Promise<{ error?: string; id?: string; existing?: boolean; switchTo?: "login" }> {
   const email = input.email.trim().toLowerCase();
+  const name = input.name.trim();
+  const phone = (input.phone ?? "").replace(/[^\d+]/g, "").slice(0, 15) || null;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email address." };
   if (input.password.length < 8) return { error: "Use at least 8 characters for your password." };
   const roles: Role[] = input.role === "seller" ? ["seeker", "seller"] : ["seeker"];
+  const exists = { error: "That email already has an account. Log in instead.", switchTo: "login" as const };
   let id: string;
+
   if (await supabaseReady()) {
     const admin = adminClient();
-    const { data, error } = await admin.auth.admin.createUser({ email, password: input.password, email_confirm: true, user_metadata: { full_name: input.name } });
-    if (error || !data.user) return { error: error?.message ?? "Could not create account." };
+    const { data, error } = await admin.auth.admin.createUser({ email, password: input.password, email_confirm: true, user_metadata: { full_name: name, phone, role: input.role } });
+    if (error || !data.user) {
+      if (error && /already|registered|exists/i.test(error.message)) {
+        const sb = await supabaseServer();
+        const { data: s, error: e } = await sb.auth.signInWithPassword({ email, password: input.password });
+        if (e || !s.user) return exists;
+        if (input.role === "seller") await addRole(s.user.id, "seller");
+        return { id: s.user.id, existing: true };
+      }
+      return { error: "We couldn't create your account just now. Please try again in a moment." };
+    }
     id = data.user.id;
-    await db.upsert("profiles", { ...baseProfile(id, input.name, email), roles }, ["id"]);
+    await db.upsert("profiles", { ...baseProfile(id, name, email), phone, roles }, ["id"]);
     const sb = await supabaseServer();
     const { error: e2 } = await sb.auth.signInWithPassword({ email, password: input.password });
-    if (e2) return { error: e2.message };
+    if (e2) return { error: "Your account is ready, but we couldn't sign you in automatically. Please log in." , switchTo: "login" };
   } else {
-    if (await one("credentials", { email })) return { error: "An account with this email already exists — log in instead." };
+    const cred = await one("credentials", { email });
+    if (cred) {
+      if (!verifyPassword(input.password, cred.password_hash)) return exists;
+      await setLocalSession(cred.user_id);
+      if (input.role === "seller") await addRole(cred.user_id, "seller");
+      return { id: cred.user_id, existing: true };
+    }
     id = crypto.randomUUID();
-    await db.insert("profiles", { ...baseProfile(id, input.name, email), roles });
+    await db.insert("profiles", { ...baseProfile(id, name, email), phone, roles });
     await db.insert("credentials", { user_id: id, email, password_hash: hashPassword(input.password) });
     await setLocalSession(id);
   }

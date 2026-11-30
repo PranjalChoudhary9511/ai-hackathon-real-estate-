@@ -1,17 +1,16 @@
 "use client";
 
 import { Home, KeyRound, Shield, Store } from "lucide-react";
-import { useActionState, useState } from "react";
-import { demoLoginAction, loginAction, signupAction } from "@/app/actions/auth";
+import { useState } from "react";
+import { demoLoginAction } from "@/app/actions/auth";
+import { LoginForm, SignupForm } from "@/components/auth/forms";
 import { Button } from "@/components/ui/button";
-import { Chip, Field, Input, Tabs } from "@/components/ui/primitives";
+import { Chip, Tabs } from "@/components/ui/primitives";
 
 export function AuthForms({ next, initialMode, initialRole, error }: { next: string; initialMode: "login" | "signup"; initialRole: "seeker" | "seller"; error?: string }) {
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [role, setRole] = useState<"seeker" | "seller">(initialRole);
-  const [loginState, login, loggingIn] = useActionState(loginAction, undefined);
-  const [signupState, signup, signingUp] = useActionState(signupAction, undefined);
-  const err = (mode === "login" ? loginState?.error : signupState?.error) ?? error;
+  const err = error;
 
   return (
     <div className="w-full max-w-md">
@@ -22,48 +21,23 @@ export function AuthForms({ next, initialMode, initialRole, error }: { next: str
 
       {err && <p className="mt-5 rounded-[10px] bg-danger-50 px-4 py-3 text-sm text-danger">{err}</p>}
 
-      {mode === "login" ? (
-        <form action={login} className="mt-6 space-y-4">
-          <input type="hidden" name="next" value={next} />
-          <Field label="Email">
-            <Input name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
-          </Field>
-          <Field label="Password">
-            <Input name="password" type="password" required autoComplete="current-password" placeholder="••••••••" />
-          </Field>
-          <Button className="w-full" size="lg" disabled={loggingIn}>
-            {loggingIn ? "Logging in…" : "Log in"}
-          </Button>
-        </form>
-      ) : (
-        <form action={signup} className="mt-6 space-y-4">
-          <input type="hidden" name="next" value={next} />
-          <input type="hidden" name="role" value={role} />
-          <div>
-            <p className="mb-2 text-[13px] font-semibold text-ink-2">I am here to</p>
-            <div className="flex flex-wrap gap-2">
-              <Chip active={role === "seeker"} onClick={() => setRole("seeker")}>
-                <Home className="h-4 w-4" /> Find a home / space
-              </Chip>
-              <Chip active={role === "seller"} onClick={() => setRole("seller")}>
-                <Store className="h-4 w-4" /> List my property
-              </Chip>
-            </div>
+      {mode === "signup" && (
+        <div className="mt-6">
+          <p className="mb-2 text-[13px] font-semibold text-ink-2">I am here to</p>
+          <div className="flex flex-wrap gap-2">
+            <Chip active={role === "seeker"} onClick={() => setRole("seeker")}>
+              <Home className="h-4 w-4" /> Find a home / space
+            </Chip>
+            <Chip active={role === "seller"} onClick={() => setRole("seller")}>
+              <Store className="h-4 w-4" /> List my property
+            </Chip>
           </div>
-          <Field label="Full name">
-            <Input name="name" required autoComplete="name" placeholder="Your name" />
-          </Field>
-          <Field label="Email">
-            <Input name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
-          </Field>
-          <Field label="Password" hint="At least 8 characters.">
-            <Input name="password" type="password" required minLength={8} autoComplete="new-password" placeholder="••••••••" />
-          </Field>
-          <Button className="w-full" size="lg" disabled={signingUp}>
-            {signingUp ? "Creating account…" : role === "seller" ? "Continue to verification" : "Create account"}
-          </Button>
-        </form>
+        </div>
       )}
+      <div className="mt-6">
+        {mode === "login" ? <LoginForm next={next} onSwitch={setMode} /> : <SignupForm next={next} role={role} onSwitch={setMode} />}
+      </div>
+      {mode === "signup" && role === "seller" && <p className="mt-3 text-center text-xs text-muted">You&apos;ll verify ownership next — it takes about two minutes.</p>}
 
       <div className="mt-10 rounded-[16px] border border-line bg-sand/60 p-5">
         <p className="flex items-center gap-2 text-sm font-semibold">

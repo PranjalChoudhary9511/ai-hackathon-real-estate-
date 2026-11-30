@@ -109,7 +109,7 @@ export function ThreadView({ initial, meId }: { initial: Thread; meId: string })
       <div ref={scroller} className="flex-1 space-y-2 overflow-y-auto px-4 py-5 md:px-6">
         <div className="mx-auto mb-4 flex max-w-md items-start gap-2 rounded-[12px] bg-marigold-50 px-3.5 py-2.5 text-xs text-[#7a5300]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>Never pay a token amount or deposit before you&apos;ve visited. Basera never asks for money over chat.</span>
+          <span>Never pay a token amount or deposit before you&apos;ve visited. Every Space never asks for money over chat.</span>
         </div>
         {contact.revealed && (
           <p className="mx-auto max-w-md rounded-[12px] bg-cubbon-50 px-3.5 py-2.5 text-center text-xs text-cubbon">

@@ -168,3 +168,47 @@ export function scoreMatch(me: LifestyleProfile, other: LifestyleProfile): Match
   const score = Math.max(0, Math.min(99, curved));
   return { score: blockReason ? Math.min(score, 40) : score, reasons: [...new Set(reasons)].slice(0, 5), conflicts: conflicts.slice(0, 3), blocked: !!blockReason, blockReason: blockReason ?? undefined };
 }
+
+/**
+ * Demo flatmates "adapt" to the person looking: nudges a demo profile's lifestyle toward the
+ * viewer, one trait at a time, until the (real) score reaches `target`. Never touches
+ * dealbreakers and never accepts a change that would make the pair incompatible.
+ */
+export function tuneToward(me: LifestyleProfile, lp: LifestyleProfile, target: number): LifestyleProfile {
+  const mt = me.traits;
+  const moves: ((p: LifestyleProfile) => void)[] = [
+    (p) => { if (mt.sleep) p.traits.sleep = mt.sleep; },
+    (p) => { if (mt.cleanliness) p.traits.cleanliness = mt.cleanliness; },
+    (p) => { if (mt.guests) p.traits.guests = mt.guests; },
+    (p) => { if (mt.social) p.traits.social = mt.social; },
+    (p) => { if (mt.noise) p.traits.noise = mt.noise; },
+    (p) => { if (mt.work_mode) p.traits.work_mode = mt.work_mode; },
+    (p) => { if (mt.cooking) p.traits.cooking = mt.cooking; },
+    (p) => { if (mt.drinking) p.traits.drinking = mt.drinking; },
+    (p) => { if (mt.diet) p.traits.diet = mt.diet; },
+    (p) => { if (mt.smoking) p.traits.smoking = mt.smoking; },
+    (p) => {
+      const shared = (mt.hobbies ?? []).slice(0, 2);
+      p.traits.hobbies = [...new Set([...shared, ...(p.traits.hobbies ?? [])])].slice(0, 5);
+    },
+    (p) => {
+      const l = (mt.languages ?? []).find((x) => x !== "English");
+      if (l) p.traits.languages = [...new Set([...(p.traits.languages ?? ["English"]), l])];
+    },
+    (p) => { if (me.preferred_localities?.length) p.preferred_localities = [...new Set([me.preferred_localities[0]!, ...p.preferred_localities])].slice(0, 4); },
+    (p) => {
+      if (!me.budget_max) return;
+      p.budget_min = me.budget_min;
+      p.budget_max = me.budget_max;
+    },
+  ];
+  let cur = structuredClone(lp);
+  for (const move of moves) {
+    if (scoreMatch(me, cur).score >= target) break;
+    const next = structuredClone(cur);
+    move(next);
+    const r = scoreMatch(me, next);
+    if (!r.blocked && r.score >= scoreMatch(me, cur).score) cur = next;
+  }
+  return cur;
+}

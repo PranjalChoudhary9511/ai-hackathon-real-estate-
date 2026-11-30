@@ -3,7 +3,7 @@ import { LOCALITIES } from "@/data/localities";
 import { db, newId, nowIso, one } from "@/lib/db";
 import { toCards, type ListingCard } from "@/lib/data/properties";
 import { aggregateNeeds, familyFit, type FitResult } from "@/lib/family/aggregate";
-import { scoreMatch, type MatchResult } from "@/lib/matching/score";
+import { scoreMatch, tuneToward, type MatchResult } from "@/lib/matching/score";
 import { completeness, type FormState } from "@/lib/profile/schema";
 import type { Conversation, FamilyMember, LifestyleProfile, Profile, PropertyMetric, Swipe } from "@/lib/types";
 
@@ -71,6 +71,18 @@ export async function getDeck(user: Profile, me: LifestyleProfile) {
     candidates.push({ id: p.id, name: p.full_name, avatar: lp.photos[0] ?? p.avatar_url, verified: p.kyc_status === "verified", profile: lp, match });
   }
   candidates.sort((a, b) => b.match.score - a.match.score);
+  // Make sure the deck always has a spread of standout fits (90%+) to swipe on: demo personas adapt a little to you.
+  const top = candidates.filter((c) => c.match.score >= 90).length;
+  const need = Math.max(0, 8 - top);
+  if (need) {
+    const pool = candidates.filter((c) => c.match.score < 90 && c.match.score >= 78 && byId.get(c.id)?.is_demo).slice(0, need);
+    pool.forEach((c, i) => {
+      const tuned = tuneToward(me, c.profile, 90 + (i % 5));
+      const match = scoreMatch(me, tuned);
+      if (!match.blocked && match.score > c.match.score) Object.assign(c, { profile: tuned, match });
+    });
+    candidates.sort((a, b) => b.match.score - a.match.score);
+  }
   let defaultThreshold = 90;
   while (defaultThreshold > 60 && candidates.filter((c) => c.match.score >= defaultThreshold).length < 8) defaultThreshold -= 5;
   return { candidates, defaultThreshold, swipedCount: mySwipes.length };
@@ -92,12 +104,25 @@ export async function ensureConversation(kind: Conversation["kind"], a: string, 
   return conv;
 }
 
+export interface Contact {
+  phone: string | null;
+  email: string | null;
+}
+
+/** Contact details are shown for demo personas and for mutual likes only. */
+async function contactFor(user: Profile, target: Profile): Promise<Contact | null> {
+  if (target.is_demo) return { phone: target.phone, email: target.email };
+  const theirs = await one("swipes", { swiper_id: target.id, target_id: user.id });
+  return theirs && theirs.direction !== "pass" ? { phone: target.phone, email: target.email } : null;
+}
+
 export async function recordSwipe(user: Profile, targetId: string, direction: Swipe["direction"]) {
   if (targetId === user.id) return { error: "That's you!" };
   const target = await one("profiles", { id: targetId });
   if (!target) return { error: "Profile not found." };
   await db.upsert("swipes", { swiper_id: user.id, target_id: targetId, direction, created_at: nowIso() }, ["swiper_id", "target_id"]);
   if (direction === "pass") return { matched: false as const };
+  const contact = await contactFor(user, target);
 
   const theirs = await one("swipes", { swiper_id: targetId, target_id: user.id });
   let mutual = !!theirs && theirs.direction !== "pass";
@@ -105,14 +130,61 @@ export async function recordSwipe(user: Profile, targetId: string, direction: Sw
     await db.upsert("swipes", { swiper_id: targetId, target_id: user.id, direction: "like", created_at: nowIso() }, ["swiper_id", "target_id"]);
     mutual = true;
   }
-  if (!mutual) return { matched: false as const };
+  if (!mutual) return { matched: false as const, contact };
 
   const [me, them] = await Promise.all([getLifestyle(user.id), getLifestyle(targetId)]);
   const score = me && them ? scoreMatch(me, them).score : 80;
   const existing = (await db.select("matches", { eq: { user_a: user.id, user_b: targetId } }))[0] ?? (await db.select("matches", { eq: { user_a: targetId, user_b: user.id } }))[0];
   if (!existing) await db.insert("matches", { id: newId(), user_a: user.id, user_b: targetId, score, created_at: nowIso() });
   const conv = await ensureConversation("flatmate", user.id, targetId);
-  return { matched: true as const, conversationId: conv.id, other: { id: target.id, name: target.full_name, avatar: them?.photos[0] ?? target.avatar_url }, score };
+  return { matched: true as const, conversationId: conv.id, other: { id: target.id, name: target.full_name, avatar: them?.photos[0] ?? target.avatar_url }, score, contact: { phone: target.phone, email: target.email } as Contact | null };
+}
+
+/** Opens (or reuses) a chat with someone you liked — allowed for demo personas and mutual likes. */
+export async function startFlatmateChat(user: Profile, targetId: string) {
+  const target = await one("profiles", { id: targetId });
+  if (!target || target.id === user.id) return { error: "Profile not found." };
+  if (!(await contactFor(user, target))) return { error: "Chat opens when they like you back." };
+  const conv = await ensureConversation("flatmate", user.id, targetId);
+  return { conversationId: conv.id };
+}
+
+export interface LikedPerson {
+  id: string;
+  name: string;
+  avatar: string | null;
+  verified: boolean;
+  profile: LifestyleProfile;
+  match: MatchResult | null;
+  contact: Contact | null;
+  superlike: boolean;
+  at: string;
+}
+
+/** Everyone you've swiped right on, newest first, with their full profile. */
+export async function getLiked(user: Profile): Promise<LikedPerson[]> {
+  const [mine, me] = await Promise.all([db.select("swipes", { eq: { swiper_id: user.id }, order: { col: "created_at", asc: false } }), getLifestyle(user.id)]);
+  const likes = mine.filter((s) => s.direction !== "pass");
+  if (!likes.length) return [];
+  const ids = likes.map((l) => l.target_id);
+  const [people, lps, theirs] = await Promise.all([
+    db.select("profiles", { in: { id: ids } }),
+    db.select("lifestyle_profiles", { in: { user_id: ids } }),
+    db.select("swipes", { eq: { target_id: user.id }, in: { swiper_id: ids } }),
+  ]);
+  const out: LikedPerson[] = [];
+  for (const l of likes) {
+    const p = people.find((x) => x.id === l.target_id);
+    const lp = lps.find((x) => x.user_id === l.target_id);
+    if (!p || !lp) continue;
+    const back = theirs.find((t) => t.swiper_id === p.id && t.direction !== "pass");
+    out.push({
+      id: p.id, name: p.full_name, avatar: lp.photos[0] ?? p.avatar_url, verified: p.kyc_status === "verified", profile: lp,
+      match: me ? scoreMatch(me, lp) : null, contact: p.is_demo || back ? { phone: p.phone, email: p.email } : null,
+      superlike: l.direction === "superlike", at: l.created_at,
+    });
+  }
+  return out;
 }
 
 export async function undoLastSwipe(user: Profile) {
@@ -141,7 +213,7 @@ export async function getMatches(user: Profile) {
     const lp = lps.find((x) => x.user_id === oid);
     const conv = flat.find((c) => c.participants.includes(oid));
     const last = conv ? lastMsgs.find((x) => x.conversation_id === conv.id) : undefined;
-    return { match: m, other: { id: oid, name: p?.full_name ?? "Basera member", avatar: lp?.photos[0] ?? p?.avatar_url ?? null, verified: p?.kyc_status === "verified", traits: lp?.traits ?? {} }, conversationId: conv?.id ?? null, last: last ? { body: last.body, mine: last.sender_id === user.id, at: last.created_at } : null };
+    return { match: m, other: { id: oid, name: p?.full_name ?? "Every Space member", avatar: lp?.photos[0] ?? p?.avatar_url ?? null, verified: p?.kyc_status === "verified", traits: lp?.traits ?? {} }, conversationId: conv?.id ?? null, last: last ? { body: last.body, mine: last.sender_id === user.id, at: last.created_at } : null };
   });
 }
 

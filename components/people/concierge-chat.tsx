@@ -63,7 +63,7 @@ export function ConciergeChat({ form, onPatch, aiEnabled }: { form: FormState; o
           <Sparkles className="h-4.5 w-4.5" />
         </span>
         <div className="flex-1">
-          <p className="font-semibold">Basera concierge</p>
+          <p className="font-semibold">Every Space concierge</p>
           <p className="text-xs text-white/60">Chat instead of filling forms — I&apos;ll fill it in for you.</p>
         </div>
         {offline ? <Badge tone="glass" className="!bg-white/10 !text-white/80">offline mode</Badge> : <Badge tone="glass" className="!bg-terra/20 !text-white">Claude</Badge>}

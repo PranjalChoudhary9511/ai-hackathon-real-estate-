@@ -36,7 +36,7 @@ import { Rng } from "./random";
 export const DEMO = {
   seeker: { email: "seeker@basera.demo", name: "Aarav Mehta" },
   seller: { email: "owner@basera.demo", name: "Meera Rao" },
-  admin: { email: "ops@basera.demo", name: "Basera Verification Desk" },
+  admin: { email: "ops@basera.demo", name: "Every Space Verification Desk" },
   password: "basera-demo-2026",
 };
 
@@ -198,12 +198,21 @@ export function generateSeed(ids: { seeker?: string; seller?: string; admin?: st
 
   /* ───────── flatmates ───────── */
   const flatmateIds: string[] = [];
-  for (let i = 0; i < 150; i++) {
-    const gender = rng.bool(0.5) ? "woman" : "man";
+  // 200 flatmates with a unique portrait each (randomuser.me has 100 per gender; 32/65 belong to the demo accounts).
+  const portraitIdx = (gender: "woman" | "man") => (n: number) => {
+    const skip = gender === "man" ? 32 : 65;
+    return (n >= skip ? n + 1 : n) % 100;
+  };
+  for (let i = 0; i < 200; i++) {
+    const gender = i % 2 === 0 ? "woman" : "man";
     const id = rng.uuid();
-    const name = `${rng.pick(gender === "woman" ? FIRST_W : FIRST_M)} ${rng.pick(LAST)}`;
-    const portrait = PORTRAIT(gender, i);
-    data.profiles.push(mkProfile({ id, full_name: name, avatar_url: portrait, roles: ["seeker"], kyc_status: rng.bool(0.75) ? "verified" : "none" }));
+    const first = rng.pick(gender === "woman" ? FIRST_W : FIRST_M);
+    const last = rng.pick(LAST);
+    const name = `${first} ${last}`;
+    const portrait = PORTRAIT(gender, portraitIdx(gender)(Math.floor(i / 2)));
+    const phone = `+91 ${rng.pick(["98", "97", "96", "99", "90", "88", "81", "77"])}${rng.int(100, 999)} ${rng.int(10000, 99999)}`;
+    const email = `${first}.${last}`.toLowerCase().replace(/[^a-z.]/g, "") + "@basera.demo";
+    data.profiles.push(mkProfile({ id, full_name: name, email, phone, avatar_url: portrait, roles: ["seeker"], kyc_status: rng.bool(0.75) ? "verified" : "none" }));
     data.lifestyle_profiles.push(makeLifestyle(rng, id, gender, portrait, iso));
     flatmateIds.push(id);
   }
@@ -242,7 +251,7 @@ export function generateSeed(ids: { seeker?: string; seller?: string; admin?: st
   const msgs: [string, string, number][] = [
     [matched, `Hey Aarav! 93% match 😄 I'm also looking around Koramangala / HSR.`, -3],
     [seekerId, `Hi ${mateName}! Yes — budget ~₹25k each for a 2BHK. Early riser here, hope that's ok?`, -2.9],
-    [matched, "Perfect, I'm up by 6:30 for the gym anyway. Want to shortlist a few on Basera and visit together this weekend?", -1.2],
+    [matched, "Perfect, I'm up by 6:30 for the gym anyway. Want to shortlist a few on Every Space and visit together this weekend?", -1.2],
   ];
   for (const [sender, body, d] of msgs) data.messages.push({ id: rng.uuid(), conversation_id: conv.id, sender_id: sender, body, created_at: iso(d) });
 
@@ -258,7 +267,7 @@ export function generateSeed(ids: { seeker?: string; seller?: string; admin?: st
     data.visits.push({
       id: rng.uuid(), property_id: p.id, seeker_id: seekerId, starts_at: day.toISOString(), mode: i === 2 ? "video" : "in_person",
       status: i === 0 ? "requested" : i === 1 ? "confirmed" : "completed", party_size: 2, notes: i === 0 ? "Coming with my flatmate. Want to check water pressure on the top floor." : "",
-      proposed_at: null, assigned_agent: i === 1 ? "Rakesh (Basera field team)" : null, created_at: iso(-1), updated_at: iso(-1),
+      proposed_at: null, assigned_agent: i === 1 ? "Rakesh (Every Space field team)" : null, created_at: iso(-1), updated_at: iso(-1),
     } as Visit);
   });
   // a few more requests on Meera's listings from flatmate profiles
@@ -445,7 +454,7 @@ export function makeMetrics(rng: Rng, p: Property, loc: Locality, iso: (d: numbe
     let value = def.key in v ? v[def.key]! : def.type === "bool" ? boolDefault(def.key) : null;
     if (value === null && def.type === "rating") value = rng.int(2, 5);
     const verified = p.status === "live" || p.status === "rented" ? rng.bool(0.86) : false;
-    return { property_id: p.id, key: def.key, value: value ?? null, verified, verified_by: verified ? "Basera field team" : null, verified_at: verified ? iso(-rng.int(1, 40)) : null };
+    return { property_id: p.id, key: def.key, value: value ?? null, verified, verified_by: verified ? "Every Space field team" : null, verified_at: verified ? iso(-rng.int(1, 40)) : null };
   });
 }
 

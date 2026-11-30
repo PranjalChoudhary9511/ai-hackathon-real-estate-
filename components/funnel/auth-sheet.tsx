@@ -1,10 +1,10 @@
 "use client";
 
 import { BadgeCheck, CalendarCheck2, Heart, Home, Lock, MessageCircle, BellRing, PhoneOff, Shield, Store, Sparkles } from "lucide-react";
-import { useActionState } from "react";
-import { demoLoginAction, loginAction, signupAction } from "@/app/actions/auth";
+import { demoLoginAction } from "@/app/actions/auth";
+import { LoginForm, SignupForm } from "@/components/auth/forms";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Modal } from "@/components/ui/primitives";
+import { Modal } from "@/components/ui/primitives";
 import { useFunnel, type AuthReason } from "@/lib/stores/funnel";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ const COPY: Record<AuthReason, { icon: typeof Heart; title: string; body: (n: nu
   visit: { icon: CalendarCheck2, title: "One step to book your visit", body: () => "Owners only see requests from real people. Your slot stays selected while you sign up — it takes about 20 seconds.", cta: "Continue to booking" },
   message: { icon: MessageCircle, title: "Chat with the owner directly", body: () => "No brokers in between. Your phone number stays hidden until you both choose to share it.", cta: "Start chatting" },
   alert: { icon: BellRing, title: "Save this search", body: () => "New verified homes that match show up in your dashboard the day they go live.", cta: "Save my search" },
-  header: { icon: Sparkles, title: "Welcome to Basera", body: () => "Save homes, book free visits and chat with verified owners — no brokers, no spam calls.", cta: "Create free account" },
+  header: { icon: Sparkles, title: "Welcome to Every Space", body: () => "Save homes, book free visits and chat with verified owners — no brokers, no spam calls.", cta: "Create free account" },
 };
 
 const PERKS = [
@@ -67,10 +67,12 @@ export function AuthSheet() {
           ))}
         </ul>
 
-        {auth.mode === "signup" ? <SignupForm next={next} cta={copy.cta} /> : <LoginForm next={next} />}
+        <div className="mt-5">
+          {auth.mode === "signup" ? <SignupForm next={next} role="seeker" cta={copy.cta} showPhone={false} onSwitch={setMode} autoFocus /> : <LoginForm next={next} onSwitch={setMode} autoFocus />}
+        </div>
 
         <p className="mt-4 text-center text-sm text-muted">
-          {auth.mode === "signup" ? "Already have an account? " : "New to Basera? "}
+          {auth.mode === "signup" ? "Already have an account? " : "New to Every Space? "}
           <button type="button" onClick={() => setMode(auth.mode === "signup" ? "login" : "signup")} className="font-semibold text-ink underline-offset-4 hover:underline">
             {auth.mode === "signup" ? "Log in" : "Create a free account"}
           </button>
@@ -83,49 +85,6 @@ export function AuthSheet() {
         </button>
       </div>
     </Modal>
-  );
-}
-
-function SignupForm({ next, cta }: { next: string; cta: string }) {
-  const [state, action, pending] = useActionState(signupAction, undefined);
-  return (
-    <form action={action} className="mt-5 space-y-3">
-      <input type="hidden" name="next" value={next} />
-      <input type="hidden" name="role" value="seeker" />
-      {state?.error && <p className="rounded-[10px] bg-danger-50 px-3.5 py-2.5 text-sm text-danger">{state.error}</p>}
-      <Field label="Your name">
-        <Input name="name" required autoComplete="name" placeholder="First name is fine" autoFocus />
-      </Field>
-      <Field label="Email">
-        <Input name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
-      </Field>
-      <Field label="Password" hint="At least 8 characters.">
-        <Input name="password" type="password" required minLength={8} autoComplete="new-password" placeholder="••••••••" />
-      </Field>
-      <Button className="w-full" size="lg" variant="accent" disabled={pending}>
-        {pending ? "Creating your account…" : cta}
-      </Button>
-      <p className="text-center text-[11px] leading-relaxed text-muted">We never sell your data or share your number. One email when it matters, unsubscribe anytime.</p>
-    </form>
-  );
-}
-
-function LoginForm({ next }: { next: string }) {
-  const [state, action, pending] = useActionState(loginAction, undefined);
-  return (
-    <form action={action} className="mt-5 space-y-3">
-      <input type="hidden" name="next" value={next} />
-      {state?.error && <p className="rounded-[10px] bg-danger-50 px-3.5 py-2.5 text-sm text-danger">{state.error}</p>}
-      <Field label="Email">
-        <Input name="email" type="email" required autoComplete="email" placeholder="you@example.com" autoFocus />
-      </Field>
-      <Field label="Password">
-        <Input name="password" type="password" required autoComplete="current-password" placeholder="••••••••" />
-      </Field>
-      <Button className="w-full" size="lg" disabled={pending}>
-        {pending ? "Logging in…" : "Log in"}
-      </Button>
-    </form>
   );
 }
 

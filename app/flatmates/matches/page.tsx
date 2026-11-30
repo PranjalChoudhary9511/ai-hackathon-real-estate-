@@ -4,14 +4,15 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Empty, Ring } from "@/components/ui/primitives";
 import { requireUser } from "@/lib/auth";
-import { getMatches } from "@/lib/data/people";
+import { LikedGrid } from "@/components/people/liked-grid";
+import { getLiked, getMatches } from "@/lib/data/people";
 import { relativeDays } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Your matches" };
 
 export default async function MatchesPage() {
   const user = await requireUser("/flatmates/matches");
-  const matches = await getMatches(user);
+  const [matches, liked] = await Promise.all([getMatches(user), getLiked(user)]);
   return (
     <main className="bg-sand/40 pb-24 pt-16 md:pt-[72px]">
       <div className="container-x pt-10">
@@ -53,6 +54,17 @@ export default async function MatchesPage() {
             </div>
           )}
         </div>
+
+        {liked.length > 0 && (
+          <section className="mt-16">
+            <p className="eyebrow">Right swipes</p>
+            <h2 className="display mt-1 text-3xl md:text-4xl">People you liked · {liked.length}</h2>
+            <p className="mt-1 text-sm text-muted">Tap anyone to see their full profile and contact details.</p>
+            <div className="mt-6">
+              <LikedGrid people={liked} />
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

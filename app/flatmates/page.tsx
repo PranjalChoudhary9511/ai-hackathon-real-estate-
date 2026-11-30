@@ -16,13 +16,13 @@ export default async function FlatmatesPage() {
         <h1 className="display mt-2 text-4xl md:text-6xl">
           People you&apos;d actually <em>live</em> with.
         </h1>
-        <p className="mt-3 max-w-2xl text-muted">Only people who pass your dealbreakers, ranked by how your day-to-day lives fit. Verified profiles, and chat opens only on a mutual like.</p>
+        <p className="mt-3 max-w-2xl text-muted">Only people who pass your dealbreakers, ranked by how your day-to-day lives fit. Swipe right to see their full profile and contact details — swipe left to pass.</p>
         <div className="mt-10">
           {deck && me ? (
             <SwipeDeck
               candidates={deck.candidates}
               defaultThreshold={deck.defaultThreshold}
-              me={{ name: user.full_name, avatar: me.photos[0] ?? user.avatar_url, gender: me.traits.gender, womenOnly: me.women_only }}
+              me={{ name: user.full_name, avatar: me.photos[0] ?? user.avatar_url, gender: me.traits.gender, womenOnly: me.women_only, completeness: me.completeness }}
             />
           ) : (
             <NoProfileGate />

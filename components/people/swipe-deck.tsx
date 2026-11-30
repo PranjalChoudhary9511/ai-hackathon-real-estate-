@@ -3,12 +3,12 @@
 import { AnimatePresence, motion, useMotionValue, useTransform, animate, type PanInfo } from "motion/react";
 import { BadgeCheck, Briefcase, Heart, Languages, MapPin, Moon, RotateCcw, Sparkles, Star, Sun, X, AlertTriangle, SlidersHorizontal, Utensils } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { swipeAction, undoSwipeAction } from "@/app/actions/flatmates";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Badge, Empty, Modal, Ring, Select, Switch } from "@/components/ui/primitives";
+import { Badge, Empty, Ring, Select, Switch } from "@/components/ui/primitives";
+import { PersonDetail, type DetailPerson } from "@/components/people/person-detail";
 import { LOCALITIES } from "@/data/localities";
 import type { Candidate } from "@/lib/data/people";
 import { cn, formatINR } from "@/lib/utils";
@@ -17,16 +17,15 @@ const SLEEP_LABEL: Record<string, string> = { early: "Early bird", flexible: "Fl
 const DIET_LABEL: Record<string, string> = { veg: "Vegetarian", eggetarian: "Eggetarian", nonveg: "Non-veg", jain: "Jain", vegan: "Vegan" };
 const OCC: Record<string, string> = { student: "Student", working: "Works", freelancer: "Freelancer", founder: "Founder" };
 
-type MatchState = { conversationId: string; other: { id: string; name: string; avatar: string | null }; score: number } | null;
+type Reveal = { person: DetailPerson; matched: boolean } | null;
 
-export function SwipeDeck({ candidates, defaultThreshold, me }: { candidates: Candidate[]; defaultThreshold: number; me: { name: string; avatar: string | null; gender?: string; womenOnly: boolean } }) {
+export function SwipeDeck({ candidates, defaultThreshold, me }: { candidates: Candidate[]; defaultThreshold: number; me: { name: string; avatar: string | null; gender?: string; womenOnly: boolean; completeness?: number } }) {
   const [threshold, setThreshold] = useState(defaultThreshold);
   const [loc, setLoc] = useState("");
   const [womenOnly, setWomenOnly] = useState(me.womenOnly);
   const [gone, setGone] = useState<string[]>([]);
-  const [match, setMatch] = useState<MatchState>(null);
+  const [reveal, setReveal] = useState<Reveal>(null);
   const [, start] = useTransition();
-  const router = useRouter();
 
   const deck = useMemo(
     () =>
@@ -48,7 +47,13 @@ export function SwipeDeck({ candidates, defaultThreshold, me }: { candidates: Ca
     start(async () => {
       const r = await swipeAction(target.id, dir);
       if ("error" in r && r.error) toast.error(r.error);
-      else if ("matched" in r && r.matched) setMatch({ conversationId: r.conversationId, other: r.other, score: r.score });
+      else if (dir !== "pass") {
+        // Right swipe: show everything about this person right away.
+        setReveal({
+          matched: "matched" in r && !!r.matched,
+          person: { id: target.id, name: target.name, avatar: target.avatar, verified: target.verified, profile: target.profile, match: target.match, contact: "contact" in r ? (r.contact ?? null) : null },
+        });
+      }
     });
   }
   function undo() {
@@ -105,6 +110,11 @@ export function SwipeDeck({ candidates, defaultThreshold, me }: { candidates: Ca
             <p className="mb-1.5 text-[13px] font-semibold text-ink-2">Women-only</p>
             <Switch checked={womenOnly} onChange={setWomenOnly} label={womenOnly ? "Only women" : "Everyone"} />
           </div>
+        )}
+        {(me.completeness ?? 100) < 70 && (
+          <Link href="/onboarding" className="block rounded-[10px] border border-terra/30 bg-terra-50 px-3 py-2.5 text-xs leading-relaxed text-terra-600">
+            <span className="font-semibold">Your profile is {me.completeness ?? 0}% complete.</span> Add your sleep, food and habits to unlock 90%+ matches →
+          </Link>
         )}
         <p className="rounded-[10px] bg-sand px-3 py-2.5 text-xs leading-relaxed text-ink-2">Dealbreakers already hide incompatible people. Chat opens only when you both like each other.</p>
         <div className="flex gap-2">
@@ -170,30 +180,7 @@ export function SwipeDeck({ candidates, defaultThreshold, me }: { candidates: Ca
         )}
       </aside>
 
-      <Modal open={!!match} onClose={() => setMatch(null)} className="sm:max-w-md">
-        {match && (
-          <div className="overflow-hidden rounded-[16px] bg-night p-8 text-center text-white">
-            <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="display text-6xl">
-              It&apos;s a <em className="text-terra">match</em>!
-            </motion.p>
-            <div className="mt-8 flex items-center justify-center">
-              <motion.div initial={{ x: -40, rotate: -12 }} animate={{ x: 10, rotate: -6 }} className="h-28 w-24 overflow-hidden rounded-[14px] border-4 border-night bg-white/10">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {me.avatar && <img src={me.avatar} alt="" className="h-full w-full object-cover" />}
-              </motion.div>
-              <motion.div initial={{ x: 40, rotate: 12 }} animate={{ x: -10, rotate: 6 }} className="h-28 w-24 overflow-hidden rounded-[14px] border-4 border-night bg-white/10">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {match.other.avatar && <img src={match.other.avatar} alt="" className="h-full w-full object-cover" />}
-              </motion.div>
-            </div>
-            <p className="mt-6 text-white/80">You and {match.other.name.split(" ")[0]} liked each other — {match.score}% compatible.</p>
-            <div className="mt-8 flex flex-col gap-2">
-              <Button variant="accent" size="lg" onClick={() => router.push(`/messages/${match.conversationId}`)}>Say hi 👋</Button>
-              <Button variant="glass" onClick={() => setMatch(null)}>Keep swiping</Button>
-            </div>
-          </div>
-        )}
-      </Modal>
+      <PersonDetail person={reveal?.person ?? null} open={!!reveal} matched={reveal?.matched} onClose={() => setReveal(null)} />
     </div>
   );
 }

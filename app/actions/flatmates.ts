@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/auth";
-import { recordSwipe, undoLastSwipe } from "@/lib/data/people";
+import { recordSwipe, startFlatmateChat, undoLastSwipe } from "@/lib/data/people";
 import type { Swipe } from "@/lib/types";
 
 export async function swipeAction(targetId: string, direction: Swipe["direction"]) {
@@ -21,4 +21,12 @@ export async function undoSwipeAction() {
   const u = await getUser();
   if (!u) return { error: "Please log in." };
   return undoLastSwipe(u);
+}
+
+export async function startFlatmateChatAction(targetId: string): Promise<{ conversationId?: string; error?: string }> {
+  const u = await getUser();
+  if (!u) return { error: "Please log in." };
+  const res = await startFlatmateChat(u, targetId);
+  if (res.conversationId) revalidatePath("/messages");
+  return res;
 }
