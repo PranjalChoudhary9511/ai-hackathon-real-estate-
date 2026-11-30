@@ -5,10 +5,10 @@ import { useState } from "react";
 import type { Poi } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import NeighborhoodSim from "./neighborhood-sim";
-import Street360 from "./street-360";
+import StreetView from "./street-view";
 
-/** Street-level 360° walk-through (default) plus the live 3D map for exact roads and commute maths. */
-export default function NeighborhoodExplorer(props: { lat: number; lng: number; title: string; pois: Poi[]; localityName: string }) {
+/** Real street-level 360° photography (default) plus the live 3D map for exact roads and commute maths. */
+export default function NeighborhoodExplorer(props: { lat: number; lng: number; title: string; pois: Poi[] }) {
   const [tab, setTab] = useState<"street" | "map">("street");
   return (
     <div>
@@ -19,7 +19,7 @@ export default function NeighborhoodExplorer(props: { lat: number; lng: number; 
           </button>
         ))}
       </div>
-      {tab === "street" ? <Street360 {...props} /> : <NeighborhoodSim lat={props.lat} lng={props.lng} title={props.title} pois={props.pois} />}
+      {tab === "street" ? <StreetView {...props} /> : <NeighborhoodSim lat={props.lat} lng={props.lng} title={props.title} pois={props.pois} />}
     </div>
   );
 }

@@ -217,8 +217,8 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
             <section id="neighborhood" className="scroll-mt-40">
               <p className="eyebrow">Neighbourhood · 360° street view</p>
               <h2 className="display mt-2 text-4xl">Life around {locality.name}.</h2>
-              <p className="mb-6 mt-2 max-w-2xl text-muted">{locality.blurb} Stand on the street outside your building: look 360° around, see the road, the shopfronts and their boards, then walk up to any place.</p>
-              <NeighborhoodSimLazy lat={p.lat} lng={p.lng} title={p.title} pois={d.pois} localityName={locality.name} />
+              <p className="mb-6 mt-2 max-w-2xl text-muted">{locality.blurb} Stand on the real street outside your building: look 360° around, see the road, the shopfronts and their boards, and walk down the street.</p>
+              <NeighborhoodSimLazy lat={p.lat} lng={p.lng} title={p.title} pois={d.pois} />
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   ["Avg 2BHK rent", `₹${(locality.avg_rent_2bhk / 1000).toFixed(0)}k`],
