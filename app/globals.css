@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Basera design tokens ───────────────────────── */
+@theme {
+  --color-ink: #0e0e10;
+  --color-ink-2: #3a3a40;
+  --color-muted: #6b6b73;
+  --color-line: #e6e3de;
+  --color-canvas: #ffffff;
+  --color-sand: #f6f3ee;
+  --color-night: #14171c;
+  --color-night-2: #1d2128;
+
+  --color-terra: #c2562f;
+  --color-terra-600: #a7461f;
+  --color-terra-50: #fbede6;
+  --color-cubbon: #2e6b52;
+  --color-cubbon-50: #e8f2ed;
+  --color-marigold: #e8a317;
+  --color-marigold-50: #fdf4e1;
+  --color-sky: #3b6fd8;
+  --color-sky-50: #eaf0fc;
+  --color-danger: #c62828;
+  --color-danger-50: #fdecec;
+
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-hover: 0 10px 28px rgba(23, 23, 23, 0.08);
+  --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.18);
+
+  --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-terra-50);
+  color: var(--color-ink);
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  @media (min-width: 768px) {
+    .container-x { padding-inline: 32px; }
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
+
+/* Photo Sphere Viewer tweaks */
+.psv-container { font-family: var(--font-sans) !important; }
+.psv-navbar { background: rgba(14, 14, 16, 0.6) !important; backdrop-filter: blur(8px); }
+
+/* MapLibre */
+.maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-popup-content { border-radius: 12px !important; padding: 0 !important; overflow: hidden; box-shadow: var(--shadow-pop) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
