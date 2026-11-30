@@ -167,6 +167,13 @@ export function KycFlow({ defaultName }: { defaultName: string }) {
                   <span className="text-xs text-muted">Stored privately · max 20 MB</span>
                   <input type="file" accept="application/pdf,image/*" className="sr-only" onChange={(e) => setDoc(e.target.files?.[0] ?? null)} />
                 </label>
+                <button
+                  type="button"
+                  onClick={() => setDoc(new File([`SANDBOX ${docType}\nOwner: ${docOwner || name}\nThis is a generated sample document for the demo.`], `sample-${docType.toLowerCase().replace(/[^a-z]+/g, "-")}.pdf`, { type: "application/pdf" }))}
+                  className="text-sm font-medium text-terra underline-offset-4 hover:underline"
+                >
+                  No document handy? Use a sample document (sandbox only)
+                </button>
                 <div className="flex justify-between pt-2">
                   <Button variant="ghost" onClick={() => setStep(1)}>
                     <ArrowLeft className="h-4 w-4" /> Back

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, BellRing, CalendarCheck2, Heart, MessageCircle, Plus, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BellRing, CalendarCheck2, Check, Circle, Heart, MessageCircle, Plus, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { ListingCard } from "@/components/property/listing-card";
 import { ButtonLink } from "@/components/ui/button";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const user = await requireUser("/dashboard");
-  const [profile, saved, visits, matches, convs, family, searches] = await Promise.all([
+  const [profile, saved, visits, matches, convs, family, searches, swipes, likesIn] = await Promise.all([
     one("lifestyle_profiles", { user_id: user.id }),
     getFavoriteIds(user.id),
     visitsForSeeker(user.id),
@@ -22,7 +22,12 @@ export default async function DashboardPage() {
     db.select("conversations", { contains: { participants: user.id } }),
     db.select("family_members", { eq: { owner_id: user.id } }),
     db.select("saved_searches", { eq: { user_id: user.id }, order: { col: "created_at", asc: false }, limit: 4 }),
+    db.select("swipes", { eq: { swiper_id: user.id } }),
+    db.select("swipes", { eq: { target_id: user.id } }),
   ]);
+  // Real numbers only: people who liked you and whom you haven't answered yet.
+  const answered = new Set(swipes.map((s) => s.target_id));
+  const likedYou = likesIn.filter((s) => s.direction !== "pass" && !answered.has(s.swiper_id)).length;
   // Saved searches: live match counts, and what's new since they saved it (real listing dates only).
   const alerts = await Promise.all(
     searches.map(async (s) => {
@@ -48,8 +53,54 @@ export default async function DashboardPage() {
     { icon: MessageCircle, label: "Conversations", v: convs.length, href: "/messages" },
   ];
 
+  const steps = [
+    { done: (profile?.completeness ?? 0) >= 70, label: "Finish your lifestyle profile", sub: `${profile?.completeness ?? 0}% done — unlocks 90%+ flatmate matches`, href: "/onboarding" },
+    { done: saved.length > 0, label: "Save a home you like", sub: "Compare them side by side later", href: "/search?mode=rent" },
+    { done: visits.length > 0, label: "Book a free visit", sub: "Pick a slot straight from the listing", href: "/search?mode=rent" },
+    { done: swipes.length > 0, label: "Swipe on a few flatmates", sub: "Right swipe shows full details and contact", href: "/flatmates" },
+  ];
+  const doneCount = steps.filter((x) => x.done).length;
+
   return (
     <div className="space-y-10">
+      {likedYou > 0 && (
+        <Link href="/flatmates" className="group flex items-center justify-between gap-4 rounded-[16px] bg-terra p-5 text-white transition hover:brightness-105 md:p-6">
+          <span className="flex items-center gap-4">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-white/20"><Heart className="h-6 w-6 fill-white" /></span>
+            <span>
+              <span className="block text-xl font-semibold">{likedYou} {likedYou === 1 ? "person has" : "people have"} liked your profile</span>
+              <span className="block text-sm text-white/85">Swipe right on them to match and open chat.</span>
+            </span>
+          </span>
+          <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
+        </Link>
+      )}
+
+      {doneCount < steps.length && (
+        <section className="rounded-[16px] border border-line bg-white p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="eyebrow">Get set up</p>
+              <h2 className="text-xl font-semibold">{doneCount} of {steps.length} done</h2>
+            </div>
+            <div className="h-2 w-40 overflow-hidden rounded-full bg-sand"><div className="h-full rounded-full bg-terra transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} /></div>
+          </div>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {steps.map((x) => (
+              <li key={x.label}>
+                <Link href={x.href} className="flex items-start gap-3 rounded-[12px] border border-line p-3.5 transition hover:border-ink/30">
+                  {x.done ? <Check className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-cubbon p-1 text-white" /> : <Circle className="mt-0.5 h-5 w-5 shrink-0 text-muted" />}
+                  <span>
+                    <span className={x.done ? "block font-medium text-muted line-through" : "block font-medium"}>{x.label}</span>
+                    <span className="block text-xs text-muted">{x.sub}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {kpis.map((k) => (
           <Link key={k.label} href={k.href} className="group rounded-[16px] border border-line bg-white p-5 transition hover:shadow-[var(--shadow-hover)]">
