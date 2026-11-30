@@ -11,6 +11,7 @@ const TABS = [
   { href: "/dashboard/family", label: "Family" },
   { href: "/flatmates/matches", label: "Matches" },
   { href: "/messages", label: "Messages" },
+  { href: "/dashboard/account", label: "Account" },
 ];
 
 export function DashboardNav() {

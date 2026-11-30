@@ -27,6 +27,7 @@ export function StepSubmit({ property, checks, score, locality, counts }: { prop
               ? "Buyers can see it now. Keep it fresh by re-confirming availability every 14 days."
               : "Our verification desk will review your listing — usually within a few hours. We'll notify you when it's live. You can still edit anything."}
           </p>
+          {property.status !== "live" && <p className="mt-3 max-w-md rounded-[10px] bg-sand px-4 py-2.5 text-xs text-ink-2">Demo tip: log in as the <b>Verification desk</b> (one-click on the login page) and approve it from /admin to see it go live.</p>}
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/seller">Go to seller dashboard</ButtonLink>
             <ButtonLink href={`/property/${property.slug}`} variant="outline" target="_blank">

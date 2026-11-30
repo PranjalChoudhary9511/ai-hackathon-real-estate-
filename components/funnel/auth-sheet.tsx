@@ -3,7 +3,6 @@
 import { BadgeCheck, CalendarCheck2, Heart, Home, Lock, MessageCircle, BellRing, PhoneOff, Shield, Store, Sparkles } from "lucide-react";
 import { demoLoginAction } from "@/app/actions/auth";
 import { LoginForm, SignupForm } from "@/components/auth/forms";
-import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/primitives";
 import { useFunnel, type AuthReason } from "@/lib/stores/funnel";
 import { cn } from "@/lib/utils";
