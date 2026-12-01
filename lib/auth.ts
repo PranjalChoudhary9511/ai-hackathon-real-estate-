@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { db, nowIso, one, supabaseReady } from "@/lib/db";
+import { db, isSupabaseConfigured, nowIso, one, supabaseReady } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/db/json-driver";
 import { adminClient } from "@/lib/db/supabase-driver";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -26,26 +26,38 @@ function unsign(token: string | undefined) {
 
 /** Current signed-in user's profile (null if signed out). Cached per request. */
 export const getUser = cache(async (): Promise<Profile | null> => {
+  // Accounts live in Supabase Auth whenever keys are configured — it needs no tables, so sign-up/log-in
+  // stay consistent across serverless instances even before the schema has been applied.
+  const viaSupabase = isSupabaseConfigured();
   let uid: string | null = null;
-  if (await supabaseReady()) {
-    const sb = await supabaseServer();
-    const { data } = await sb.auth.getUser();
-    uid = data.user?.id ?? null;
-  } else {
-    uid = unsign((await cookies()).get(COOKIE)?.value);
+  if (viaSupabase) {
+    try {
+      const sb = await supabaseServer();
+      const { data } = await sb.auth.getUser();
+      uid = data.user?.id ?? null;
+    } catch {
+      uid = null;
+    }
   }
+  // Local (JSON) sessions: dev mode, and demo accounts that only exist in the built-in store.
+  if (!uid && !(await supabaseReady())) uid = unsign((await cookies()).get(COOKIE)?.value);
   if (!uid) return null;
-  const existing = await one("profiles", { id: uid });
-  if (existing || !(await supabaseReady())) return existing;
-  // Signed in through Supabase Auth but the profile row is missing (e.g. an interrupted sign-up): rebuild it.
-  const { data } = await adminClient().auth.admin.getUserById(uid);
-  const au = data.user;
-  if (!au) return null;
-  const meta = (au.user_metadata ?? {}) as { full_name?: string; phone?: string; role?: string };
-  const roles: Role[] = meta.role === "seller" ? ["seeker", "seller"] : ["seeker"];
-  const row = { ...baseProfile(uid, meta.full_name || (au.email ?? "Member").split("@")[0]!, au.email ?? ""), phone: meta.phone ?? null, roles };
-  await db.upsert("profiles", row, ["id"]);
-  return row;
+  const existing = await one("profiles", { id: uid }).catch(() => null);
+  if (existing || !viaSupabase) return existing;
+  // Signed in through Supabase Auth but the profile row is missing (schema not applied yet, another
+  // serverless instance, or an interrupted sign-up): rebuild it from the auth record.
+  try {
+    const { data } = await adminClient().auth.admin.getUserById(uid);
+    const au = data.user;
+    if (!au) return null;
+    const meta = (au.user_metadata ?? {}) as { full_name?: string; phone?: string; role?: string };
+    const roles: Role[] = meta.role === "seller" ? ["seeker", "seller"] : ["seeker"];
+    const row = { ...baseProfile(uid, meta.full_name || (au.email ?? "Member").split("@")[0]!, au.email ?? ""), phone: meta.phone ?? null, roles };
+    await db.upsert("profiles", row, ["id"]).catch(() => undefined);
+    return row;
+  } catch {
+    return null;
+  }
 });
 
 export async function requireUser(next = "/dashboard") {
@@ -73,10 +85,15 @@ export const SIGNIN_FAILED = "We couldn't sign you in with those details. Check 
 export async function signIn(email: string, password: string): Promise<{ error?: string }> {
   email = email.trim().toLowerCase();
   if (!email || !password) return { error: SIGNIN_FAILED };
-  if (await supabaseReady()) {
-    const sb = await supabaseServer();
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    return error ? { error: SIGNIN_FAILED } : {};
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = await supabaseServer();
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (!error) return {};
+    } catch {
+      /* fall through to the built-in store */
+    }
+    if (await supabaseReady()) return { error: SIGNIN_FAILED };
   }
   const cred = await one("credentials", { email });
   if (!cred || !verifyPassword(password, cred.password_hash)) return { error: SIGNIN_FAILED };
@@ -107,7 +124,7 @@ export async function signUp(input: SignUpInput): Promise<{ error?: string; id?:
   const exists = { error: "That email already has an account. Log in instead.", switchTo: "login" as const };
   let id: string;
 
-  if (await supabaseReady()) {
+  if (isSupabaseConfigured()) {
     const admin = adminClient();
     const { data, error } = await admin.auth.admin.createUser({ email, password: input.password, email_confirm: true, user_metadata: { full_name: name, phone, role: input.role } });
     if (error || !data.user) {
@@ -121,7 +138,7 @@ export async function signUp(input: SignUpInput): Promise<{ error?: string; id?:
       return { error: "We couldn't create your account just now. Please try again in a moment." };
     }
     id = data.user.id;
-    await db.upsert("profiles", { ...baseProfile(id, name, email), phone, roles }, ["id"]);
+    await db.upsert("profiles", { ...baseProfile(id, name, email), phone, roles }, ["id"]).catch(() => undefined);
     const sb = await supabaseServer();
     const { error: e2 } = await sb.auth.signInWithPassword({ email, password: input.password });
     if (e2) return { error: "Your account is ready, but we couldn't sign you in automatically. Please log in." , switchTo: "login" };
@@ -146,9 +163,13 @@ function baseProfile(id: string, name: string, email: string): Profile {
 }
 
 export async function signOut() {
-  if (await supabaseReady()) {
-    const sb = await supabaseServer();
-    await sb.auth.signOut();
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = await supabaseServer();
+      await sb.auth.signOut();
+    } catch {
+      /* ignore */
+    }
   }
   (await cookies()).delete(COOKIE);
 }
