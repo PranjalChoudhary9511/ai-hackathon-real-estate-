@@ -279,7 +279,7 @@ function BrokerMaths({ audience }: { audience: Audience }) {
         <div>
           <p className="eyebrow !text-white/50">The broker maths</p>
           <h2 id="maths" className="display mt-3 text-[40px] md:text-[56px]">
-            One month&apos;s rent, <span className="italic text-marigold">or one coffee a week.</span>
+            One month&apos;s rent, <span className="italic text-marigold">or one dinner out.</span>
           </h2>
           <p className="mt-4 max-w-md text-[16px] leading-relaxed text-white/65">
             {seeker ? "Drag to your budget and see what a typical house hunt costs with a broker versus with us." : "Drag to the rent you expect and see what finding a tenant costs with a broker versus with us."}

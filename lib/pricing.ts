@@ -66,7 +66,7 @@ export const PLANS: Plan[] = [
     name: "Insider",
     tagline: "See what the listing doesn't say.",
     blurb: "For anyone in an active hunt: the full fact sheet, the street at night, and first look at new homes.",
-    monthly: 199,
+    monthly: 999,
     cta: "Get Insider",
     badge: "Most chosen",
     inherits: "Everything in Explorer, plus",
@@ -87,7 +87,7 @@ export const PLANS: Plan[] = [
     name: "Concierge",
     tagline: "Your own home-hunting desk.",
     blurb: "Hand the legwork to us. An advisor and an AI concierge shortlist, book and double-check for you.",
-    monthly: 499,
+    monthly: 2099,
     cta: "Get Concierge",
     inherits: "Everything in Insider, plus",
     features: [
@@ -127,7 +127,7 @@ export const PLANS: Plan[] = [
     name: "Host",
     tagline: "Let your home do the talking.",
     blurb: "For owners who want a tenant fast — a 360° tour, boosted placement and pre-screened enquiries.",
-    monthly: 399,
+    monthly: 999,
     cta: "Get Host",
     badge: "Most chosen",
     inherits: "Everything in Starter, plus",
@@ -148,7 +148,7 @@ export const PLANS: Plan[] = [
     name: "Portfolio",
     tagline: "Run it like a business.",
     blurb: "For landlords, builders and managers with many doors — a team, a shoot, and a person who picks up.",
-    monthly: 999,
+    monthly: 2099,
     cta: "Get Portfolio",
     inherits: "Everything in Host, plus",
     features: [
@@ -298,7 +298,7 @@ export const PRICING_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What does a typical house hunt cost?",
-    a: "Most people hunt for a month or two. Two months of Insider is ₹398 in total. A broker typically asks for up to a month's rent — for a ₹35,000 flat, that's ₹35,000. Use the calculator above with your own budget.",
+    a: "Most people hunt for a month or two. Two months of Insider is ₹1,998 in total. A broker typically asks for up to a month's rent — for a ₹35,000 flat, that's ₹35,000. Use the calculator above with your own budget.",
   },
   {
     q: "Can I cancel any time?",
