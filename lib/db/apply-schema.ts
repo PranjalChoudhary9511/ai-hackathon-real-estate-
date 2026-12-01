@@ -25,7 +25,9 @@ export async function applySchemaIfMissing(log: (s: string) => void = () => {}):
   const sqlFile = path.join(process.cwd(), "supabase", "setup.sql");
   if (!fs.existsSync(sqlFile)) return { status: "error", detail: "supabase/setup.sql not found in the deployment." };
 
-  const { Client } = await import("pg");
+  // pg is CommonJS: depending on the loader, `Client` is a named export or lives on `default`.
+  const pgMod = (await import("pg")) as unknown as { Client?: typeof import("pg").Client; default?: { Client: typeof import("pg").Client } };
+  const Client = (pgMod.Client ?? pgMod.default?.Client)!;
   let lastError = "";
   for (const connectionString of candidates) {
     const client = new Client({ connectionString, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 15_000 });
