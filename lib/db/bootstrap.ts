@@ -6,7 +6,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { DEMO, generateSeed } from "../seed/generate";
-import { applySchemaIfMissing } from "./apply-schema";
+import { applySchemaIfMissing, ensureProfileFields } from "./apply-schema";
 
 export type BootstrapResult = { status: "seeded" | "already" | "no-schema" | "not-configured" | "error"; detail?: string };
 
@@ -31,6 +31,10 @@ export async function bootstrapSupabase(opts: { force?: boolean; log?: (s: strin
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return { status: "not-configured" };
   const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  // Existing databases: add the newer profile columns (company, website, city, about) and the avatars bucket.
+  const fields = await ensureProfileFields(log);
+  log(`profile fields: ${fields.status}${fields.detail ? ` — ${fields.detail}` : ""}`);
 
   const missing = (m: string) => /could not find the table|does not exist|schema cache/i.test(m);
   // A plain select (not HEAD) so a missing table comes back with a readable message.

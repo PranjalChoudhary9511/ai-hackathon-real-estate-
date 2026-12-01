@@ -17,7 +17,11 @@ create table if not exists profiles (
   kyc_status text not null default 'none',
   response_rate int not null default 100,
   is_demo boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  company text,
+  website text,
+  city text,
+  about text
 );
 
 create table if not exists lifestyle_profiles (

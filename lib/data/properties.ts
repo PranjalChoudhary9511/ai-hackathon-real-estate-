@@ -218,7 +218,7 @@ export async function getPropertyDetail(slug: string) {
     pois,
     nearby,
     owner: owner
-      ? { id: owner.id, full_name: owner.full_name, avatar_url: owner.avatar_url, kyc_status: owner.kyc_status, response_rate: owner.response_rate, created_at: owner.created_at }
+      ? { id: owner.id, full_name: owner.full_name, avatar_url: owner.avatar_url, kyc_status: owner.kyc_status, response_rate: owner.response_rate, created_at: owner.created_at, company: owner.company ?? null, website: owner.website ?? null }
       : null,
   };
 }

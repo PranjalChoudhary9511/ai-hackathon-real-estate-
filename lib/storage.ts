@@ -22,7 +22,12 @@ export async function uploadFile(file: File, opts: { bucket?: "property-media" |
 
   if (await supabaseReady()) {
     const sb = adminClient();
-    const { error } = await sb.storage.from(bucket).upload(key, bytes, { contentType: file.type, upsert: false });
+    let { error } = await sb.storage.from(bucket).upload(key, bytes, { contentType: file.type, upsert: false });
+    if (error && /bucket not found/i.test(error.message)) {
+      // First upload on a fresh project: create the bucket ourselves, then retry once.
+      await sb.storage.createBucket(bucket, { public: bucket !== "kyc-docs" }).catch(() => undefined);
+      ({ error } = await sb.storage.from(bucket).upload(key, bytes, { contentType: file.type, upsert: false }));
+    }
     if (error) throw new Error(error.message);
     if (bucket === "kyc-docs") return `supabase://${bucket}/${key}`; // private; never exposed publicly
     return sb.storage.from(bucket).getPublicUrl(key).data.publicUrl;

@@ -317,6 +317,13 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
                 <Avatar src={owner.avatar_url} name={owner.full_name} size={48} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{owner.full_name}</p>
+                  {(owner.company || owner.website) && (
+                    <p className="truncate text-xs text-ink-2">
+                      {owner.company}
+                      {owner.company && owner.website && " · "}
+                      {owner.website && <a href={owner.website} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2 hover:text-ink">{owner.website.replace(/^https?:\/\//, "")}</a>}
+                    </p>
+                  )}
                   <p className="flex items-center gap-1 text-xs text-muted">
                     {owner.kyc_status === "verified" ? <><ShieldCheck className="h-3.5 w-3.5 text-cubbon" /> Verified owner</> : "Verification pending"} · replies {owner.response_rate}% of the time
                   </p>

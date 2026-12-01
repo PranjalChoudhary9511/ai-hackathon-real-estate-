@@ -26,6 +26,7 @@ export async function uploadProfilePhotoAction(fd: FormData): Promise<{ url?: st
   const file = fd.get("file");
   if (!(file instanceof File) || !file.size) return { error: "Choose a photo." };
   if (!file.type.startsWith("image/")) return { error: "Photos only, please." };
+  if (file.size > 5 * 1024 * 1024) return { error: "Please choose an image under 5 MB." };
   try {
     const { uploadFile } = await import("@/lib/storage");
     return { url: await uploadFile(file, { bucket: "avatars", folder: u.id }) };

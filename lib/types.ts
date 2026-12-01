@@ -14,6 +14,11 @@ export interface Profile {
   response_rate: number; // 0..100
   is_demo: boolean;
   created_at: string;
+  /** Self-edited profile details (optional: older rows / databases may not have them yet). */
+  company?: string | null;
+  website?: string | null;
+  city?: string | null;
+  about?: string | null;
 }
 
 /* ---------- Lifestyle / flatmate ---------- */

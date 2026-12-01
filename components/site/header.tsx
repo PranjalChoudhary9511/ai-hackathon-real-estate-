@@ -134,9 +134,10 @@ function UserMenu({ user, solid }: { user: HeaderUser; solid: boolean }) {
   }, []);
   const items = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/onboarding", label: "My profile", icon: UserRound },
+    { href: "/dashboard/account", label: "My profile", icon: UserRound },
+    { href: "/onboarding", label: "Lifestyle preferences", icon: Users },
     { href: "/dashboard/saved", label: "Saved homes", icon: Heart },
-    { href: "/flatmates", label: "Find flatmates", icon: Users },
+    { href: "/flatmates", label: "Find flatmates", icon: Search },
     { href: "/messages", label: "Messages", icon: MessageCircle },
     ...(user.roles.includes("seller") ? [{ href: "/seller", label: "Seller dashboard", icon: Store }] : []),
     ...(user.roles.includes("admin") ? [{ href: "/admin", label: "Verification desk", icon: Shield }] : []),
