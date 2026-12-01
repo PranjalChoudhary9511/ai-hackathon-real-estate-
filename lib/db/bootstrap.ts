@@ -6,6 +6,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { DEMO, generateSeed } from "../seed/generate";
+import { applySchemaIfMissing } from "./apply-schema";
 
 export type BootstrapResult = { status: "seeded" | "already" | "no-schema" | "not-configured" | "error"; detail?: string };
 
@@ -33,7 +34,17 @@ export async function bootstrapSupabase(opts: { force?: boolean; log?: (s: strin
 
   const missing = (m: string) => /could not find the table|does not exist|schema cache/i.test(m);
   // A plain select (not HEAD) so a missing table comes back with a readable message.
-  const probe = await sb.from("properties").select("id").limit(1);
+  let probe = await sb.from("properties").select("id").limit(1);
+  if (probe.error && (missing(probe.error.message) || probe.status === 404)) {
+    // Fresh project: create the tables ourselves, then wait for the REST API to pick them up.
+    const applied = await applySchemaIfMissing(log);
+    log(`schema: ${applied.status}${applied.detail ? ` — ${applied.detail}` : ""}`);
+    for (let i = 0; i < 8 && applied.status !== "error" && applied.status !== "no-connection"; i++) {
+      probe = await sb.from("properties").select("id").limit(1);
+      if (!probe.error) break;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
   if (probe.error) {
     return missing(probe.error.message) || probe.status === 404
       ? { status: "no-schema", detail: "The database tables don't exist yet — run supabase/setup.sql in the Supabase SQL editor." }
